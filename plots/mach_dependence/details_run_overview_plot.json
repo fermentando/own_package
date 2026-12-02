@@ -1,0 +1,93 @@
+{
+  "excluded": [
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.14/r500_k6",
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.36/r10_k3",
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.48/r50_k1p5",
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.5/r10",
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.5/r5000",
+    "/viper/ptmp/ferhi/InfallTurbulent/varying_Ldrive/m0.53/k4"
+  ],
+  "overrides": {
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m1.8/r5000": {
+      "fit": [
+        548.8116142281724,
+        2371.7416142281727
+      ],
+      "tgrow_myr": 539.0441731441365,
+      "vwin": [
+        0.06161422817217499,
+        1720.8016142281722
+      ],
+      "v_infall_kms": 39.56722595527021,
+      "label": "m1.8/r5000"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.1/r50": {
+      "fit": [
+        9.517322845634453,
+        71.68532284563446
+      ],
+      "tgrow_myr": 17.90204466779568,
+      "vwin": [
+        18.575322845634446,
+        71.53132284563446
+      ],
+      "v_infall_kms": 55.56759597873383,
+      "label": "m0.1/r50"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.3/r50": {
+      "vwin": [
+        33.489107615211466,
+        85.83810761521146
+      ],
+      "v_infall_kms": 39.43485496060636,
+      "label": "m0.3/r50"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.1/r10_k1p5": {
+      "fit": [
+        1.729743046084593,
+        6.165043046084591
+      ],
+      "tgrow_myr": 2.9380279519223578,
+      "vwin": [
+        4.05264304608459,
+        6.165043046084591
+      ],
+      "v_infall_kms": 9.861164254658673,
+      "label": "m0.1/r10_k1p5"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/varying_Ldrive/m0.57/k2": {
+      "fit": [
+        0.4215663958498226,
+        275.3615663958499
+      ],
+      "tgrow_myr": 72.90963082459668,
+      "vwin": [
+        72.98756639584985,
+        728.9905663958498
+      ],
+      "v_infall_kms": 8.666171943387633,
+      "label": "m0.57/k2"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m0.7/r50": {
+      "fit": [
+        8.409717549376332,
+        68.03361754937634
+      ],
+      "tgrow_myr": 10.306275757101629,
+      "vwin": [
+        10.307717549376335,
+        66.74061754937634
+      ],
+      "v_infall_kms": 9.697547469396637,
+      "label": "m0.7/r50"
+    },
+    "/viper/ptmp/ferhi/InfallTurbulent/mach_test_chi100/m2/r500_Fr0p1_v2": {
+      "vwin": [
+        9.866161422817214,
+        19.878161422817215
+      ],
+      "v_infall_kms": 22.663046689251455,
+      "label": "m2/r500_Fr0p1_v2"
+    }
+  }
+}
