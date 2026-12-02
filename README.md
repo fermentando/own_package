@@ -19,32 +19,20 @@ athenapk/                 Initial conditions and run setup (importable modules)
   notebooks/              Scratch / exploratory notebooks
   README_REFACTORING.txt  Notes on the adjust_ics.py module split
 
-plots/                    Analysis and figures
-  read_hdf5.py, flow_props.py, plot_2d_image.py, ...   Shared helpers (imported by
-                          most scripts; keep them at this level, see "Setup")
-  mach_dependence/        Dependence on injection Mach number (+ *_TESTS.md plans)
-  clumps/                 Clump identification, sizes, velocities
-  evolution/              Time evolution of cold/hot phase properties
-  turbulence_profiles/    VSFs, spectra, vertical profiles
-  maps/                   Projections, slices, movies
-  analytic_model/         Analytic infall / growth models
-  survival/               Falling-cloud survival
-  SNInjection/            SN-driven wind (CC85) setups
-  MulticloudPaper/        Scripts for the multicloud paper figures
-  run_tools/              Small helpers for preparing runs
-  notebook_tools/         Scripts that generate / edit notebooks
-  notebooks/              Exploratory notebooks
-
-  figures/ data/ logs/ results_cache/   Generated outputs (git-ignored)
+plots/
+  stratified_atmospheres/ Current project, organised by paper section
+                          (1_overview ... 5_growth, tests, archive; see its README)
+  MulticloudPaper/        Previous project: multicloud paper figures
+                          (self-contained, with its own read_hdf5/plot_2d_image)
 ```
 
 ## Setup
 
-Scripts import each other as top-level modules, so both folders must be on
-`PYTHONPATH`:
+Scripts import each other as top-level modules. Put `athenapk/` and the
+stratified-atmospheres code folders on `PYTHONPATH` with
 
 ```bash
-export PYTHONPATH=/u/ferhi/own_package/athenapk/:/u/ferhi/own_package/plots
+source /u/ferhi/own_package/plots/stratified_atmospheres/env.sh
 ```
 
 Python environment: `~/Packages/miniforge3` (Python 3.12). Install dependencies with

@@ -26,7 +26,7 @@ module list
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun python /u/ferhi/own_package/plots/maps/projection_plots.py  --N_procs $SLURM_CPUS_PER_TASK
+srun python /u/ferhi/own_package/plots/stratified_atmospheres/1_overview/projection_plots.py  --N_procs $SLURM_CPUS_PER_TASK
 srun python /u/ferhi/own_package/plots/mass_evolution.py --N_procs $SLURM_CPUS_PER_TASK
 srun python /u/ferhi/own_package/plots/entrainment.py --N_procs $SLURM_CPUS_PER_TASK
 srun python /u/ferhi/own_package/plots/2dhist.py --N_procs $SLURM_CPUS_PER_TASK

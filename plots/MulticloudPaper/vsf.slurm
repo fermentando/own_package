@@ -23,7 +23,7 @@ module list
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun python /u/ferhi/own_package/plots/turbulence_profiles/3D_vsf_hdf.py --N_procs $SLURM_CPUS_PER_TASK single
+srun python /u/ferhi/own_package/plots/stratified_atmospheres/2_cold_gas_dynamics/3D_vsf_hdf.py --N_procs $SLURM_CPUS_PER_TASK single
 
 echo "Elapsed: $(($SECONDS / 3600))hrs $((($SECONDS / 60) % 60))min $(($SECONDS % 60))sec"
 

@@ -24,11 +24,11 @@ slurm-*.out
 *.bp/
 
 # --- Generated output folders under plots/ ---
-plots/figures/
-plots/data/
-plots/logs/
-plots/results_cache/
-plots/.*_cache/
+plots/**/figures/
+plots/**/data/
+plots/**/logs/
+plots/**/results_cache/
+plots/**/.*_cache/
 
 # --- Editor / OS ---
 .vscode/

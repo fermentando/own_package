@@ -23,7 +23,7 @@ module list
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun python /u/ferhi/own_package/plots/maps/projection_plots.py --N_procs $SLURM_CPUS_PER_TASK
+srun python /u/ferhi/own_package/plots/stratified_atmospheres/1_overview/projection_plots.py --N_procs $SLURM_CPUS_PER_TASK
 
 echo "Elapsed: $(($SECONDS / 3600))hrs $((($SECONDS / 60) % 60))min $(($SECONDS % 60))sec"
 
