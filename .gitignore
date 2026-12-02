@@ -1,1 +1,35 @@
-stratified_turb/ICs.bp/data.0
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Crash dumps and job logs ---
+core.*
+slurm-*.out
+*.log
+
+# --- Generated outputs (regenerate from scripts) ---
+*.png
+*.pdf
+*.mp4
+*.gif
+*.html
+*.npz
+*.npy
+*.pkl
+*.h5
+*.hdf5
+*.phdf
+*.rhdf
+*.bp/
+
+# --- Generated output folders under plots/ ---
+plots/figures/
+plots/data/
+plots/logs/
+plots/results_cache/
+plots/.*_cache/
+
+# --- Editor / OS ---
+.vscode/
+.DS_Store
