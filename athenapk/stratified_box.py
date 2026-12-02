@@ -6,6 +6,7 @@ Handles initialization and adjustment of stratified disk simulations.
 
 import os
 import math
+import re
 import numpy as np
 import utils as ut
 from cooling import initialize_cooling_constants, load_cooling_table, get_t_cool_n, get_t_cool_cgs, get_l_shatter
@@ -54,6 +55,34 @@ class StratifiedBox:
         # Initialize cooling module with these constants
         initialize_cooling_constants(self.gamma, self.mbar, self.mu, self.mu_H)
 
+    def _lambda_units_from_slurm(self):
+        slurm_paths = []
+        for base_dir in (self.dir, os.path.dirname(self.filename)):
+            if base_dir:
+                path = os.path.join(base_dir, "slurm")
+                if path not in slurm_paths:
+                    slurm_paths.append(path)
+
+        for slurm_file in slurm_paths:
+            try:
+                with open(slurm_file) as handle:
+                    for line in handle:
+                        stripped = line.lstrip()
+                        if not stripped.startswith("srun "):
+                            continue
+                        match = re.search(r"(?:^|\s)cooling/lambda_units_cgs=([^\s]+)", stripped)
+                        if match is not None:
+                            return float(match.group(1))
+            except FileNotFoundError:
+                continue
+        return None
+
+    def _get_lambda_units(self):
+        slurm_value = self._lambda_units_from_slurm()
+        if slurm_value is not None:
+            return slurm_value
+        return float(self.reader.get("cooling", "lambda_units_cgs"))
+
     def _load_simulation_parameters(self):
         """Load stratified box parameters from input file."""
         self.surface_density = float(self.reader.get('problem/stratified_box', 'surface_density'))
@@ -86,17 +115,119 @@ class StratifiedBox:
         mbar_over_kb = self.mbar / ut.constants.kb 
 
         self.g = 2 * np.pi * ut.constants.G * self.surface_density * self.code_mass_cgs / (self.code_length_cgs)**2
-        c_s = np.sqrt(self.T_base / mbar_over_kb)
+        c_s = self._get_c_s(self.T_base)
         self.H = c_s**2 / self.g
         self.rho_base = (self.surface_density * self.code_mass_cgs / (self.code_length_cgs)**2) / (2 * self.a_over_H * self.H)
-        
-        wmax = float(self.reader.get('problem/turbulence', 'window_xmax'))
-        self.y_centre = float(self.reader.get('parthenon/mesh', 'x2min')) + 0.7 * ( float(self.reader.get('parthenon/mesh', 'x2max')) - float(self.reader.get('parthenon/mesh', 'x2min')) )
-        self.env_rho = self.rho_base * np.exp(-self.a_over_H * (np.sqrt(1 + (self.y_centre * self.code_length_cgs / (self.a_over_H * self.H))**2) - 1))
+
+        x2min = float(self.reader.get('parthenon/mesh', 'x2min'))
+        x2max = float(self.reader.get('parthenon/mesh', 'x2max'))
+        default_y = x2min + 0.7 * (x2max - x2min)
+
+        # Preserve previously chosen cloud location (e.g. after set_t) across new runs.
+        y_from_input = None
+        loc_value = self.reader.get('problem/stratified_box', 'loc_cloud_inserted', default=None)
+        if loc_value is not None:
+            if isinstance(loc_value, str):
+                try:
+                    parts = [p.strip() for p in loc_value.strip('[]').split(',')]
+                    if len(parts) >= 2:
+                        y_from_input = float(parts[1])
+                except (ValueError, TypeError):
+                    y_from_input = None
+            elif isinstance(loc_value, (list, tuple)) and len(loc_value) >= 2:
+                try:
+                    y_from_input = float(loc_value[1])
+                except (ValueError, TypeError):
+                    y_from_input = None
+
+        y_value = y_from_input if y_from_input is not None else default_y
+        self._set_cloud_state_from_y(y_value, save_input=True)
+
+    def _set_cloud_state_from_y(self, y_value, save_input=False):
+        """Update y_centre, env_rho and cloud_rho for a given cloud height."""
+        self.y_centre = float(y_value)
+        self.env_rho = self.rho_base * np.exp(
+            -self.a_over_H * (
+                np.sqrt(1 + (self.y_centre * self.code_length_cgs / (self.a_over_H * self.H))**2) - 1
+            )
+        )
         self.cloud_rho = self.chi * self.env_rho
 
         self.reader.set_('problem/stratified_box', 'loc_cloud_inserted', [0, self.y_centre, 0])
-        self.reader.save()
+        if save_input:
+            self.reader.save()
+
+    def _compute_t_r_eddy(self):
+        """Compute the eddy time at cloud scale used in tcool_mix / t_r_eddy."""
+        Lxmin = float(self.reader.get('parthenon/mesh', 'x1min'))
+        Lxmax = float(self.reader.get('parthenon/mesh', 'x1max'))
+        mach = float(self.reader.get('problem/turbulence', 'Mach_drive'))
+        vs = self._get_c_s(self.T_base) * mach
+        Lx_over_rcl = (Lxmax - Lxmin) / 2 / self.r_cloud_inserted
+        return (
+            self.r_cloud_inserted
+            * self.code_length_cgs
+            / vs
+            #/ (Lx_over_rcl)**-0.333333
+            * (self.chi)**0.5
+        )
+
+    def set_y_from_tcool_mix_over_teddy(self, target_ratio, n_samples=4000, save_input=True):
+        """
+        Set tcool_mix / t_r_eddy to a target value while fixing cloud y position.
+
+        Parameters
+        ----------
+        target_ratio : float
+            Desired value of:
+            get_t_cool_cgs(sqrt(env_rho * cloud_rho), sqrt(T_base * T_cloud), mbar)
+            * Lambda_units / t_r_eddy
+        n_samples : int, optional
+            Kept for backward compatibility and currently unused.
+        save_input : bool, optional
+            If True, write updated cloud location back to the input file.
+
+        Returns
+        -------
+        dict
+            Dictionary with fixed y, env_rho, achieved_ratio and absolute error.
+        """
+        target_ratio = float(target_ratio)
+        if target_ratio <= 0:
+            raise ValueError("target_ratio must be > 0")
+
+        x2min = float(self.reader.get('parthenon/mesh', 'x2min'))
+        x2max = float(self.reader.get('parthenon/mesh', 'x2max'))
+        y_fixed = x2min + 0.8 * (x2max - x2min)
+        self._set_cloud_state_from_y(y_fixed, save_input=False)
+
+        lambda_units = self._get_lambda_units()
+        t_r_eddy = self._compute_t_r_eddy()
+        t_mix = np.sqrt(self.T_base * self.T_cloud)
+        rho_mix = np.sqrt(self.env_rho * self.cloud_rho)
+
+        ratio_base = get_t_cool_cgs(rho_mix, t_mix, self.mbar) / t_r_eddy
+        current_ratio = ratio_base * lambda_units
+        if ratio_base <= 0:
+            raise RuntimeError("Computed non-positive baseline ratio; cannot rescale lambda_units.")
+
+        new_lambda_units = target_ratio / ratio_base
+        self.reader.set_('cooling', 'lambda_units_cgs', new_lambda_units)
+
+        achieved = ratio_base * new_lambda_units
+        if save_input:
+            self.reader.set_('problem/stratified_box', 'loc_cloud_inserted', [0, self.y_centre, 0])
+            self.reader.save()
+
+        return {
+            "y": float(self.y_centre),
+            "env_rho": float(self.env_rho),
+            "lambda_units_old": float(lambda_units),
+            "lambda_units_new": float(new_lambda_units),
+            "current_ratio": float(current_ratio),
+            "achieved_ratio": float(achieved),
+            "abs_error": abs(float(achieved) - target_ratio),
+        }
 
     def _timescales(self):
         """Calculate important timescales for cloud growth and evolution."""
@@ -105,6 +236,7 @@ class StratifiedBox:
         g_fid = 1e-8               # cm/s^2
         r_100 = 100.0              # reference radius
         c_s_150 = 150e5 
+
 
         self.t_cool_cl = get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar)
         self.t_grow_subsonic = (
@@ -155,6 +287,10 @@ class StratifiedBox:
         
         self.v_grow_sub = self.g * self.t_grow_subsonic
 
+        self.t_r_eddy = self._compute_t_r_eddy()
+
+        self.t_sc = self.r_cloud_inserted * ut.constants.pc_to_cm / self._get_c_s(self.T_cloud) #/ self.chi**0.5
+
         #self.t_cc = self.r_cloud_inserted * ut.constants.pc_to_cm * self.chi**0.5 / self._get_c_s(self.T_base)
 
     def _get_c_s(self, T):
@@ -173,6 +309,33 @@ class StratifiedBox:
         """
         return np.sqrt(self.gamma * ut.constants.kb * T / self.mbar)
 
+    def configure_turbulence_sponge(self, width_fraction=0.1, save_input=True):
+        """
+        Set turbulence sponge parameters from current x2 box size.
+
+        The sponge width is set to a fraction of the x2 box length. The damping
+        rate is set in a strong regime to quickly suppress boundary-layer motion.
+        """
+        x2min = float(self.reader.get('parthenon/mesh', 'x2min'))
+        x2max = float(self.reader.get('parthenon/mesh', 'x2max'))
+        ly = abs(x2max - x2min)
+        sponge_width = float(width_fraction) * ly
+
+        # Strong default for near-zero motion quickly in sponge layer.
+        # Matches the recommended practical range [0.02, 0.1] in code units.
+        sponge_damp_rate = 0.05
+
+        self.reader.set_('problem/turbulence', 'sponge_width', sponge_width)
+        self.reader.set_('problem/turbulence', 'sponge_damp_rate', sponge_damp_rate)
+        if save_input:
+            self.reader.save()
+
+        return {
+            'sponge_width': sponge_width,
+            'sponge_damp_rate': sponge_damp_rate,
+            'ly': ly,
+        }
+
     def stateICs(self):
         """Print summary of initial conditions."""
         nx2 = float(self.reader.get('parthenon/mesh', 'nx2'))
@@ -182,13 +345,13 @@ class StratifiedBox:
         k_peak = float(self.reader.get('problem/turbulence', 'kpeak'))
         Lxmin, Lxmax = float(self.reader.get('parthenon/mesh', 'x1min')), float(self.reader.get('parthenon/mesh', 'x1max'))
         Lymin, Lymax = float(self.reader.get('parthenon/mesh', 'x2min')), float(self.reader.get('parthenon/mesh', 'x2max'))
-        Ldrive = (Lxmax - Lxmin)  * self.code_length_cgs
+        Ldrive = (Lxmax - Lxmin)  * self.code_length_cgs /k_peak
         Lx_over_rcl = (Lxmax - Lxmin) * self.code_length_cgs / (self.r_cloud_inserted * self.code_length_cgs)
         vs = self._get_c_s(self.T_base) * mach 
         t_eddy = Ldrive / vs 
-        self.t_r_eddy = self.r_cloud_inserted * self.code_length_cgs / vs/ (Lx_over_rcl)**0.333333 * (self.chi)**0.5
-        Lambda_units = float(self.reader.get('cooling', 'lambda_units_cgs'))
-        tgrow = self.chi * np.sqrt(get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar)*Lambda_units * self.r_cloud_inserted * self.code_length_cgs / (vs))
+        Lambda_units = self._get_lambda_units()
+        tgrow = self.chi * np.sqrt(get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar)*Lambda_units * self.r_cloud_inserted * self.code_length_cgs / max(vs*(Lx_over_rcl)**0.333333 , 150e3))
+        print("tgrow in Myr: ", tgrow * ut.constants.s_to_Myrs)
         
         print(f"""
         >> Strat disk properties <<
@@ -197,6 +360,8 @@ class StratifiedBox:
         g = {self.g:.3e} cgs
         r_cl / d_cell = {self.r_cloud_inserted /dcell:.3e} 
         L_drive / H = {Ldrive / self.H:.3e}
+        L_drive / d_cell = {Ldrive / dcell / self.code_length_cgs:.3e}
+        L_y / H = {(Lymax - Lymin) * self.code_length_cgs / self.H:.3e}
         y / H = {self.y_centre*ut.constants.pc_to_cm / self.H:.3e}
         Fr = {self.H / Ldrive * mach}
         
@@ -212,7 +377,6 @@ class StratifiedBox:
         t_cool = {get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar)*Lambda_units*ut.constants.s_to_Myrs:.3e} Myr
         t_r_eddy = {self.t_r_eddy*ut.constants.s_to_Myrs:.3e} Myr
         t_cool,mix / t_eddy = {get_t_cool_cgs(np.sqrt(self.env_rho * self.cloud_rho), np.sqrt(self.T_base * self.T_cloud), self.mbar)*Lambda_units / self.t_r_eddy:.3e}
-        t_grow = {self.t_grow_subsonic*ut.constants.s_to_Myrs:.3e} Myr
         Cloud / Lshatter: {self.r_cloud_inserted * self.code_length_cgs / get_l_shatter(self.env_rho/ self.mbar * ut.constants.kb * self.T_base)[0] /Lambda_units:.3e}
 
         Density: {self.env_rho:.3e} g/cm^3
@@ -227,6 +391,7 @@ class StratifiedBox:
         tff,growth = {(Lymax - Lymin)/2 * self.code_length_cgs / (self.g * tgrow) * ut.constants.s_to_Myrs:.3e} Myr
         tff,drag = {(Lymax - Lymin)/2 * self.code_length_cgs / np.sqrt(self.g * self.chi * self.r_cloud_inserted * self.code_length_cgs * 2) * ut.constants.s_to_Myrs:.3e} Myr
         gtgrow = {self.g * tgrow / 1e5} kms^-1
+        tgrow / tcc = {tgrow / (self.r_cloud_inserted * self.code_length_cgs * self.chi**0.5 / (self.g * tgrow)):.3e}
 
         """)
 
@@ -286,7 +451,6 @@ class StratifiedBox:
         accel_rms = v_turb**2 / L_drive 
         cs_h = self._get_c_s(T0) * (self.chi/100)**0.5 
         tff = cs_h / self.g / code_time_cgs
-        print("this is tff:, " ,tff)
 
         t_injec = 4 * self.t_eddy
         self.t_inject = t_injec
@@ -433,13 +597,13 @@ class StratifiedBox:
         text = open(slurm_file).read()
 
         tlim = re.search(r"parthenon/time/tlim=([0-9.eE+-]+)", text)
-        lambda_units = re.search(r"cooling/lambda_units_cgs=([0-9.eE+-]+)", text)
-        t_cool_restart = get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar) * float(lambda_units.group(1)) * ut.constants.s_to_Myrs
+        lambda_units = self._get_lambda_units()
+        t_cool_restart = get_t_cool_cgs(self.cloud_rho, self.T_cloud, self.mbar) * lambda_units * ut.constants.s_to_Myrs
         print(f"Cooling time at restart conditions: {t_cool_restart:.3e} Myrs")
         print(self.mach * self._get_c_s(self.T_base)/1e5)
-        print(f"tcool,mix / tcc at restart conditions: {get_t_cool_cgs(np.sqrt(self.env_rho * self.cloud_rho), np.sqrt(self.T_base * self.T_cloud), self.mbar)*float(lambda_units.group(1)) / (self.r_cloud_inserted * self.code_length_cgs * self.chi**0.5 /(self.mach * self._get_c_s(self.T_base))):.3e}")
-        lshatter = get_l_shatter(self.env_rho/self.mbar * ut.constants.kb *1e6)[0] * float(lambda_units.group(1)) / self.code_length_cgs
-        print(f"  Cloud / Lshatter: {self.r_cloud_inserted * self.code_length_cgs / get_l_shatter(self.env_rho / self.mbar * ut.constants.kb * self.T_base)[0]/ float(lambda_units.group(1)):.3e} ")
+        print(f"tcool,mix / tcc at restart conditions: {get_t_cool_cgs(np.sqrt(self.env_rho * self.cloud_rho), np.sqrt(self.T_base * self.T_cloud), self.mbar)*lambda_units / (self.r_cloud_inserted * self.code_length_cgs * self.chi**0.5 /(self.mach * self._get_c_s(self.T_base))):.3e}")
+        lshatter = get_l_shatter(self.env_rho/self.mbar * ut.constants.kb *1e6)[0] * lambda_units / self.code_length_cgs
+        print(f"  Cloud / Lshatter: {self.r_cloud_inserted * self.code_length_cgs / get_l_shatter(self.env_rho / self.mbar * ut.constants.kb * self.T_base)[0]/ lambda_units:.3e} ")
         print(f"lshatter at restart conditions: {lshatter:.3e} pc")
         return t_cool_restart
     
@@ -462,11 +626,12 @@ class StratifiedBox:
 
         # Compute total domain width from nx2 and dy (ensures dy is exact)
         total_width = nx2 * dy
-        half_width = total_width / 2.0
+        box_width = total_width 
+        half_width = box_width / 2
 
         # Set new min/max centered on `height`
-        new_x2min = height - half_width
-        new_x2max = height + half_width
+        new_x2min = height - 0.8 * box_width
+        new_x2max = height + 0.2 * box_width
 
         # Update the mesh
         self.reader.set_('parthenon/mesh', 'x2min', new_x2min)

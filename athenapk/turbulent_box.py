@@ -9,6 +9,7 @@ import numpy as np
 import utils as ut
 from cooling import initialize_cooling_constants, get_l_shatter, load_cooling_table, get_t_cool_n
 import os
+import re
 import astropy.units as u
 
 
@@ -66,17 +67,60 @@ class TurbulentBox:
         cooling_table_path = os.path.abspath(os.path.join(dir, rel_path))
         load_cooling_table(cooling_table_path)
 
+    def _lambda_units_from_slurm(self):
+        slurm_paths = []
+        for base_dir in (self.dir, os.path.dirname(self.filename)):
+            if base_dir:
+                path = os.path.join(base_dir, "slurm")
+                if path not in slurm_paths:
+                    slurm_paths.append(path)
+
+        for slurm_file in slurm_paths:
+            try:
+                with open(slurm_file) as handle:
+                    for line in handle:
+                        stripped = line.lstrip()
+                        if not stripped.startswith("srun "):
+                            continue
+                        match = re.search(r"(?:^|\s)cooling/lambda_units_cgs=([^\s]+)", stripped)
+                        if match is not None:
+                            return float(match.group(1))
+            except FileNotFoundError:
+                continue
+        return None
+
+    def _get_lambda_units(self):
+        slurm_value = self._lambda_units_from_slurm()
+        if slurm_value is not None:
+            return slurm_value
+        return float(self.reader.get("cooling", "lambda_units_cgs"))
+
     def _load_simulation_parameters(self):
         """Load stratified box parameters from input file."""
         self.r_cloud_inserted = float(self.reader.get('problem/turbulence', 'inject_blob_radius_0'))
         self.cloud_rho = float(self.reader.get('problem/turbulence', 'rho0')) * 100 
         self.T_cloud = 1e4
-        self.chi = 100
+        self.chi = float(self.reader.get('problem/turbulence', 'chi_inserted_cloud', default=100))
         self.mach = float(self.reader.get('problem/turbulence', 'Mach_drive'))
 
         self.code_mass_cgs = float(self.reader.get('units', 'code_mass_cgs'))
         self.code_length_cgs = float(self.reader.get('units', 'code_length_cgs'))
         self.code_time_cgs = float(self.reader.get('units', 'code_time_cgs'))
+
+    def _compute_t_r_eddy(self, T0):
+        """Compute the cloud-scale eddy time, matching StratifiedBox."""
+        Lxmin = float(self.reader.get('parthenon/mesh', 'x1min'))
+        Lxmax = float(self.reader.get('parthenon/mesh', 'x1max'))
+        mach = float(self.reader.get('problem/turbulence', 'Mach_drive'))
+        vs = self._get_c_s(T0) * mach
+        Lx_over_rcl = (Lxmax - Lxmin) / 2 / self.r_cloud_inserted
+        return (
+            self.r_cloud_inserted
+            * self.code_length_cgs
+            / vs
+            / (Lx_over_rcl)**-0.333333
+            * (self.chi)**0.5
+        )
 
     def _get_c_s(self, T):
         """
@@ -154,6 +198,9 @@ class TurbulentBox:
         print(f"Driving correlation time set to {t_eddy:.3e} Myr")
 
         self.t_eddy = t_eddy  # Store for external access
+        self.t_cc = self._compute_t_r_eddy(T0)
+        self.t_r_eddy = self.t_cc
+
 
     def _set_t_corr_stratified(self):
         """Set turbulence correlation time and output parameters (stratified turbulence box)."""
@@ -164,7 +211,6 @@ class TurbulentBox:
         L_box = Lymax - Lymin
         cs = self._get_c_s(T0)  # Sound speed in the medium
         v_turb = cs * mach
-
         dfloor = 1e-24 * 0.01
 
         L_drive = L_box / k_peak
@@ -192,7 +238,7 @@ class TurbulentBox:
 
     def state_ICs(self):
         """Print the current state of the initial conditions."""
-        Lambda_units = float(self.reader.get('cooling', 'lambda_units_cgs'))
+        Lambda_units = self._get_lambda_units()
         print(f"Cooling function units: {Lambda_units:.3e} erg cm^3 / s")
         Lx = float(self.reader.get('parthenon/mesh', 'x1max')) - float(self.reader.get('parthenon/mesh', 'x1min'))
         p0 = float(self.reader.get('problem/turbulence', 'p0')) * self.code_mass_cgs / self.code_length_cgs / self.code_time_cgs**2
@@ -218,7 +264,7 @@ class TurbulentBox:
         print(f"  Density of the cloud: {rho0/self.mbar * 100:.3e} cm^-3")
         print(f" This is l_shatter: {get_l_shatter(p0, self.mbar)[0] / ut.constants.pc_to_cm:.3e} pc")
         print(f"  Cooling Time: {get_t_cool_n(T0 / (chi_inserted_cloud), rho0 * (chi_inserted_cloud) / self.mbar, self.mbar) * ut.constants.s_to_Myrs * Lambda_units:.3e} Myr")
-        print(f"  t_cool,mix / t_eddy = {get_t_cool_n(T0 / (chi_inserted_cloud)**0.5 , rho0 * (chi_inserted_cloud)**0.5  / self.mbar, self.mbar)*Lambda_units / (rcl * self.code_length_cgs * (chi_inserted_cloud)**0.5 / v_turb):.3e}")
+        print(f"  t_cool,mix / t_eddy = {get_t_cool_n(T0 / (chi_inserted_cloud)**0.5 , rho0 * (chi_inserted_cloud)**0.5  / self.mbar, self.mbar)*Lambda_units / self.t_cc:.3e}")
         print(f"  Cloud radius: {rcl:.3e} pc")
         print(f"  Cloud / Lshatter: {rcl * ut.constants.pc_to_cm / get_l_shatter(p0)[0] / Lambda_units:.3e} ")
         print(f"  Cloud radius / cell resolution: {rcl /dx:.3e} ")
@@ -274,15 +320,43 @@ class TurbulentBox:
         mach = float(self.reader.get('problem/turbulence', 'Mach_drive'))
 
         tlim = re.search(r"parthenon/time/tlim=([0-9.eE+-]+)", text)
-        lambda_units = re.search(r"cooling/lambda_units_cgs=([0-9.eE+-]+)", text)
-        t_cool_restart = get_t_cool_n(T0 / 10, rho0 * 10 / self.mbar) * float(lambda_units.group(1)) * ut.constants.s_to_Myrs
+        lambda_units = self._get_lambda_units()
+        t_cool_restart = get_t_cool_n(T0 / 10, rho0 * 10 / self.mbar) * lambda_units * ut.constants.s_to_Myrs
         print(f"Cooling time at restart conditions: {t_cool_restart:.3e} Myrs")
-        print(f"tcool,mix / tcc at restart conditions: {get_t_cool_n(T0 / 10, rho0 * 10 / self.mbar)*float(lambda_units.group(1)) / (rcl * ut.constants.pc_to_cm * 10 /(mach * self._get_c_s(T0))):.3e}")
-        lshatter = get_l_shatter(rho0/self.mbar * ut.constants.kb *1e6)[0] * float(lambda_units.group(1)) / ut.constants.pc_to_cm
-        print(f"  Cloud / Lshatter: {rcl* ut.constants.pc_to_cm / get_l_shatter(rho0 / self.mbar * ut.constants.kb * T0)[0]/ float(lambda_units.group(1)):.3e} ")
+        print(f"tcool,mix / tcc at restart conditions: {get_t_cool_n(T0 / 10, rho0 * 10 / self.mbar)*lambda_units / (rcl * ut.constants.pc_to_cm * 10 /(mach * self._get_c_s(T0))):.3e}")
+        lshatter = get_l_shatter(rho0/self.mbar * ut.constants.kb *1e6)[0] * lambda_units / ut.constants.pc_to_cm
+        print(f"  Cloud / Lshatter: {rcl* ut.constants.pc_to_cm / get_l_shatter(rho0 / self.mbar * ut.constants.kb * T0)[0]/ lambda_units:.3e} ")
         print(f"lshatter at restart conditions: {lshatter:.3e} pc")
         return t_cool_restart
     
+    def _parse_vector(self, value):
+        if isinstance(value, (list, tuple)):
+            return [float(v) for v in value]
+        return [float(v.strip()) for v in str(value).strip().strip("[]").split(",") if v.strip()]
+
+    def _format_vector(self, values):
+        return ",".join(f"{value:.16g}" for value in values)
+
+    def _scale_turbulent_geometry(self, scale_factor):
+        self.reader.set_(
+            "problem/turbulence",
+            "inject_blob_radius_0",
+            float(self.reader.get("problem/turbulence", "inject_blob_radius_0")) * scale_factor,
+        )
+
+        for dim in ["x1", "x2", "x3"]:
+            self.reader.change_aspect_xlim("parthenon/mesh", f"{dim}max", scale_factor)
+            self.reader.change_aspect_xlim("parthenon/mesh", f"{dim}min", scale_factor)
+
+        n_blobs = int(self.reader.get("problem/turbulence", "inject_n_blobs", default=1))
+        for i in range(n_blobs):
+            key = f"inject_blob_loc_{i}"
+            loc = self.reader.get("problem/turbulence", key, default=None)
+            if loc is None:
+                continue
+            scaled_loc = [coord * scale_factor for coord in self._parse_vector(loc)]
+            self.reader.set_("problem/turbulence", key, self._format_vector(scaled_loc))
+
     def set_tcoolmix_ratio(self, target_ratio):
         """
         Adjust cloud radius to achieve a target t_cool,mix / t_cc (eddy time),
@@ -290,7 +364,7 @@ class TurbulentBox:
         """
 
         # --- Load current parameters ---
-        Lambda_units = float(self.reader.get('cooling', 'lambda_units_cgs'))
+        Lambda_units = self._get_lambda_units()
 
         x1min = float(self.reader.get('parthenon/mesh', 'x1min'))
         x1max = float(self.reader.get('parthenon/mesh', 'x1max'))
@@ -328,24 +402,22 @@ class TurbulentBox:
         # --- Scale box to keep dx constant ---
         scale_factor = rcl_new / rcl
 
-        # --- Update parameters ---
-        self.reader.set_('problem/turbulence', 'inject_blob_radius_0', rcl_new)
-
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x1max', scale_factor)
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x1min', scale_factor)
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x2max', scale_factor)
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x2min', scale_factor)
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x3max', scale_factor)
-        self.reader.change_aspect_xlim('parthenon/mesh', 'x3min', scale_factor)
+        # --- Update geometry while preserving aspect ratio and cloud resolution ---
+        self._scale_turbulent_geometry(scale_factor)
         self.reader.save()
-
-        # (Optional: repeat for x2/x3 if needed)
 
         # --- Print summary ---
         print("Updated parameters:")
         print(f"  Target ratio: {target_ratio:.3e}")
         print(f"  Old ratio: {current_ratio:.3e}")
         print(f"  New radius: {rcl_new:.3e}")
+
+        return {
+            "target_ratio": float(target_ratio),
+            "old_ratio": float(current_ratio),
+            "new_radius": float(rcl_new),
+            "scale_factor": float(scale_factor),
+        }
 
     def set_rcloud_lshatter(self, target_ratio):
         """
@@ -354,7 +426,7 @@ class TurbulentBox:
         """
 
         # --- Load parameters ---
-        Lambda_units = float(self.reader.get('cooling', 'lambda_units_cgs'))
+        Lambda_units = self._get_lambda_units()
 
         p0 = float(self.reader.get('problem/turbulence', 'p0')) * self.code_mass_cgs / self.code_length_cgs / self.code_time_cgs**2
 
