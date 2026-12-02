@@ -6,7 +6,7 @@
   (2) the injection Mach number                         (r500 runs, Delta = L_drive,
       10 snapshots around 30-40),
   (3) H / L_drive, normalised by M_inj^2                (m0.5 and m0.8 runs, Delta = L_drive,
-      the snapshot nearest 30).
+      same 10 snapshots as panel 2; error bars = std over snapshots).
 
 Ported from notebooks/single_snapshot_w2_vs_x2_r50.ipynb (cells 1, 13-16). w' is the
 x2 velocity of the hot (T > 1e5 K) cells, w'^2 its variance over a centred
@@ -247,27 +247,27 @@ def listed_runs():
     return runs
 
 
-def driving_scale_point(run_path, snapshots, cache_prefix, extra=None):
-    """<|d w'^2/dx2|>/|g| at Delta = L_drive, mean and std over the given snapshots (cached)."""
+def driving_scale_point(run_path, snapshots):
+    """<|d w'^2/dx2|>/|g| at Delta = L_drive: mean and std over the given snapshots (cached)."""
     tag = "__".join(run_path.parts[-3:])
-    cache_file = ANALYSIS_DIR / f"{cache_prefix}__{tag}__snapshots_{'-'.join(map(str, snapshots))}.npz"
+    cache_file = ANALYSIS_DIR / f"w2_gradient_Ldrive2__{tag}__snapshots_{'-'.join(map(str, snapshots))}.npz"
     sim = StratifiedBox(str(run_path / "strat.in"), dir=str(run_path))
-    point = {"run": str(run_path), "injection_mach": injection_mach(run_path, sim)}
+    geometry = driving_geometry(sim, snapshot_files(run_path)[snapshots[0]])
+    point = {
+        "run": str(run_path),
+        "injection_mach": injection_mach(run_path, sim),
+        "H_over_Ldrive": sim.H / (geometry["driving_code"] * sim.code_length_cgs),
+    }
     if cache_file.is_file():
         with np.load(cache_file) as cached:
             point.update(mean=float(cached["mean"]), std=float(cached["std"]))
-            if "H_over_Ldrive" in cached:
-                point["H_over_Ldrive"] = float(cached["H_over_Ldrive"])
         print(f"Loaded {cache_file.name}")
         return point
-    geometry = driving_geometry(sim, snapshot_files(run_path)[snapshots[0]])
     cell_counts, per_snapshot = gradient_vs_cell_count(run_path, sim, snapshots)
     scales_kpc = cell_counts.astype(float) * np.sqrt(geometry["dx1_kpc"] * geometry["dx3_kpc"])
     index = int(np.argmin(np.abs(np.log(scales_kpc / geometry["driving_kpc"]))))
     point.update(mean=float(np.nanmean(per_snapshot, axis=0)[index]),
                  std=float(np.nanstd(per_snapshot, axis=0)[index]))
-    if extra == "H_over_Ldrive":
-        point["H_over_Ldrive"] = sim.H / (geometry["driving_code"] * sim.code_length_cgs)
     np.savez(cache_file, **{k: v for k, v in point.items() if k != "run"},
              sampling_scale_kpc=scales_kpc[index], driving_length_kpc=geometry["driving_kpc"],
              snapshot_numbers=np.array(snapshots, dtype=int))
@@ -275,36 +275,36 @@ def driving_scale_point(run_path, snapshots, cache_prefix, extra=None):
     return point
 
 
-def mach_panel():
-    """Panel 2: r500 runs (no Fr variants), 10 snapshots preferring 30-40."""
+def snapshot_window(run_path, count=10):
+    """`count` snapshots, preferring 30-40, then those nearest 35 (empty if none)."""
+    available = snapshot_files(run_path)
+    window = sorted(s for s in available if 30 <= s <= 40)
+    nearby = sorted((s for s in available if s not in window), key=lambda s: abs(s - 35))
+    return tuple(sorted((window + nearby)[:count]))
+
+
+def panel_points(select):
     points = []
     for run_path in listed_runs():
-        if not (re.fullmatch(r"r500(?:_.+)?", run_path.name) and "Fr" not in run_path.name):
+        if not select(run_path):
             continue
-        available = snapshot_files(run_path)
-        if not available:
+        snapshots = snapshot_window(run_path)
+        if not snapshots:
             print(f"Skipping {run_path}: no primitive snapshots")
             continue
-        window = sorted(s for s in available if 30 <= s <= 40)
-        nearby = sorted((s for s in available if s not in window), key=lambda s: abs(s - 35))
-        snapshots = tuple(sorted((window + nearby)[:10]))
-        points.append(driving_scale_point(run_path, snapshots, "w2_gradient_Ldrive2"))
+        points.append(driving_scale_point(run_path, snapshots))
+    return points
+
+
+def mach_panel():
+    """Panel 2: r500 runs (no Fr variants)."""
+    points = panel_points(lambda p: re.fullmatch(r"r500(?:_.+)?", p.name) and "Fr" not in p.name)
     return sorted(points, key=lambda p: p["injection_mach"])
 
 
 def height_panel():
-    """Panel 3: m0.5 and m0.8 runs, the snapshot nearest 30."""
-    points = []
-    for run_path in listed_runs():
-        if not any(m in run_path.parts for m in ("m0.5", "m0.8")):
-            continue
-        available = sorted(snapshot_files(run_path))
-        if not available:
-            print(f"Skipping {run_path}: no primitive snapshots")
-            continue
-        snapshot = min(available, key=lambda s: abs(s - 30))
-        points.append(driving_scale_point(run_path, (snapshot,), "w2_gradient_Ldrive2_HoverLdrive",
-                                          extra="H_over_Ldrive"))
+    """Panel 3: m0.5 and m0.8 runs; error bars are the std over the same 10 snapshots as panel 2."""
+    points = panel_points(lambda p: any(m in p.parts for m in ("m0.5", "m0.8")))
     return sorted(points, key=lambda p: p["H_over_Ldrive"])
 
 
@@ -388,8 +388,10 @@ def plot(data, output):
     mean, std = data["height__mean"] / m_inj**2, data["height__std"] / m_inj**2
     ok = np.isfinite(h) & (h > 0) & np.isfinite(m_inj) & (m_inj > 0) & np.isfinite(mean) & (mean > 0)
     h, mean, std = h[ok], mean[ok], std[ok]
-    line, = ax_height.plot(h, mean, marker="o", lw=2)
-    positive_band(ax_height, h, mean, std, color=line.get_color())
+    line, = ax_height.plot(h, mean, lw=2)
+    lower = np.minimum(std, mean - np.finfo(float).tiny)  # keep the bar positive on the log axis
+    ax_height.errorbar(h, mean, yerr=[lower, std], fmt="o", color=line.get_color(),
+                       capsize=4, elinewidth=1.5, zorder=3)
     reference_line(ax_height, h, mean, 1.0, np.geomspace(h.min(), h.max(), 200),
                    ls="--", lw=2, label=r"$m=1$")
     ax_height.set_xlabel(r"$H/L_{\rm drive}$")
