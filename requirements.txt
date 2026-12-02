@@ -1,0 +1,34 @@
+# Versions are those installed in ~/Packages/miniforge3 (Python 3.12), Dec 2026.
+
+# Core
+numpy>=2.2
+scipy>=1.15
+matplotlib>=3.10
+h5py>=3.13
+astropy>=7.1
+pandas>=2.2
+
+# Simulation I/O and analysis
+yt>=4.4
+unyt>=3.0
+adios2>=2.10        # prefer: conda install -c conda-forge adios2
+dask>=2025.5
+joblib>=1.4
+numba>=0.61
+tqdm>=4.67
+
+# Plotting / visualisation
+seaborn>=0.13
+cmasher>=1.9
+cmcrameri>=1.9
+pyvista>=0.47
+imageio>=2.37
+lic>=0.4
+latexify-py>=0.4
+
+# Initial conditions
+pyFC>=0.1.7
+timer>=0.3
+
+# Development
+nbstripout>=0.9
