@@ -15,7 +15,7 @@ The folders follow the order of the paper.
 | `run_tools/`, `notebook_tools/` | Helpers for preparing runs and editing notebooks |
 | `notebooks/` | Exploratory notebooks |
 | `archive/` | Superseded scripts (old Mach-dependence plots, `survival/`, `SNInjection/`) |
-| `figures/`, `data/`, `logs/`, `results_cache/` | Generated outputs, git-ignored |
+| `data/`, `logs/`, `results_cache/` | Generated data, git-ignored (figures go to `~/Figures/StratifiedAtmospheres/`, see below) |
 
 ## Imports
 
@@ -30,5 +30,19 @@ source /u/ferhi/own_package/plots/stratified_atmospheres/env.sh
 `~/.bashrc` already does this; SLURM scripts should source it too. Module names
 must therefore stay unique across these folders.
 
-Scripts write to `Path(__file__).parents[1] / "figures"` (or `"data"`), which is
-this folder, so keep scripts exactly one level below it (two for `clumps/`).
+## Outputs
+
+Figures go to `~/Figures/StratifiedAtmospheres/`, with the same sub-folders as
+the code: a script in `5_growth/` saves to `~/Figures/StratifiedAtmospheres/5_growth/`.
+New scripts should use
+
+```python
+from figure_paths import figure_dir, step_figure_dir
+output = figure_dir(__file__) / "my_plot.png"
+page = step_figure_dir("5_growth", "tgrow_fit") / "tgrow_vs_mach.html"  # read another step's output
+```
+
+Caches some scripts read back (`tgrow_vs_mach.html`, `*_cold_pressure_evolution.npz`,
+`vsf_infall_comparison/`) live next to the figures of the script that writes them.
+Data caches that are not figures go to `data/` here, as `Path(__file__).parents[1] / "data"`,
+so keep scripts exactly one level below this folder (two for `clumps/`).
