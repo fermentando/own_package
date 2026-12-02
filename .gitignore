@@ -33,3 +33,6 @@ plots/.*_cache/
 # --- Editor / OS ---
 .vscode/
 .DS_Store
+
+# macOS resource forks
+._*
