@@ -333,6 +333,36 @@ def positive_band(ax, x, mean, std, **kwargs):
                     alpha=0.2, linewidth=0, **kwargs)
 
 
+def local_linear_smooth(log_x, log_y, log_x_grid, bandwidth):
+    """Gaussian-weighted local linear regression of log_y on log_x, evaluated on log_x_grid."""
+    smoothed = np.empty_like(log_x_grid)
+    for i, x0 in enumerate(log_x_grid):
+        weights = np.exp(-0.5 * ((log_x - x0) / bandwidth) ** 2)
+        dx = log_x - x0
+        s0, s1, s2 = weights.sum(), (weights * dx).sum(), (weights * dx**2).sum()
+        t0, t1 = (weights * log_y).sum(), (weights * dx * log_y).sum()
+        denominator = s0 * s2 - s1**2
+        smoothed[i] = (s2 * t0 - s1 * t1) / denominator if denominator > 1e-12 * s0**2 else t0 / s0
+    return smoothed
+
+
+def smooth_band(ax, x, mean, std, bandwidth_fraction=0.12, **kwargs):
+    """Smooth 1-sigma band: the edges mean +/- std are smoothed in log-log space.
+
+    Runs at the same x and point-to-point jitter are averaged by a local linear
+    fit with a Gaussian kernel whose width is a fraction of the log x range.
+    """
+    log_x = np.log10(x)
+    upper = np.log10(mean + std)
+    lower = np.log10(np.maximum(mean - std, 0.05 * mean))  # stay finite on the log axis
+    bandwidth = bandwidth_fraction * np.ptp(log_x)
+    log_grid = np.linspace(log_x.min(), log_x.max(), 300)
+    smooth_upper = local_linear_smooth(log_x, upper, log_grid, bandwidth)
+    smooth_lower = local_linear_smooth(log_x, lower, log_grid, bandwidth)
+    ax.fill_between(10**log_grid, 10**np.minimum(smooth_lower, smooth_upper), 10**smooth_upper,
+                    alpha=0.2, linewidth=0, **kwargs)
+
+
 def reference_line(ax, x, y, slope, x_ref, **kwargs):
     """Power law of fixed slope normalised to the log-mean of (x, y)."""
     intercept = np.mean(np.log10(y) - slope * np.log10(x))
@@ -376,7 +406,7 @@ def plot(data, output):
     ok = np.isfinite(mach) & (mach > 0) & np.isfinite(mean) & (mean > 0)
     mach, mean, std = mach[ok], mean[ok], std[ok]
     line, = ax_mach.plot(mach, mean, marker="o", lw=2)
-    positive_band(ax_mach, mach, mean, std, color=line.get_color())
+    smooth_band(ax_mach, mach, mean, std, color=line.get_color())
     reference_line(ax_mach, mach, mean, 2.0, np.geomspace(mach.min(), mach.max(), 200),
                    ls="--", lw=2, label=r"$m=2$")
     ax_mach.set_xlabel(r"$\mathcal{M}_{\rm inj}$")
@@ -388,10 +418,8 @@ def plot(data, output):
     mean, std = data["height__mean"] / m_inj**2, data["height__std"] / m_inj**2
     ok = np.isfinite(h) & (h > 0) & np.isfinite(m_inj) & (m_inj > 0) & np.isfinite(mean) & (mean > 0)
     h, mean, std = h[ok], mean[ok], std[ok]
-    line, = ax_height.plot(h, mean, lw=2)
-    lower = np.minimum(std, mean - np.finfo(float).tiny)  # keep the bar positive on the log axis
-    ax_height.errorbar(h, mean, yerr=[lower, std], fmt="o", color=line.get_color(),
-                       capsize=4, elinewidth=1.5, zorder=3)
+    line, = ax_height.plot(h, mean, marker="o", lw=2)
+    smooth_band(ax_height, h, mean, std, color=line.get_color())
     reference_line(ax_height, h, mean, 1.0, np.geomspace(h.min(), h.max(), 200),
                    ls="--", lw=2, label=r"$m=1$")
     ax_height.set_xlabel(r"$H/L_{\rm drive}$")
