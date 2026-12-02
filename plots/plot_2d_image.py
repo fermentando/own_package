@@ -63,7 +63,8 @@ def plot_slice(
                 "plot_2d_image.py::image_to_plot(): new_flag set to False, but fig or ax not provided..."
             )
 
-    plt.tight_layout()
+    if new_fig:  # only lay out a figure this function created
+        plt.tight_layout()
 
     L = np.shape(img_data)
     dim = len(L)
@@ -79,7 +80,7 @@ def plot_slice(
     if np.any(np.equal(z_data, None)):
         z_data = np.linspace(0, L[z_dir], num=L[z_dir] + 1)
 
-    if z_slice == None:
+    if z_slice is None:
         z_slice_i = int(L[z_dir] / 2)
     else:
         dz_data = z_data[1] - z_data[0]
@@ -289,7 +290,8 @@ def plot_streamline(
                 "plot_2d_image.py::image_to_plot(): new_flag set to False, but fig or ax not provided..."
             )
 
-    plt.tight_layout()
+    if new_fig:  # only lay out a figure this function created
+        plt.tight_layout()
 
     L = np.shape(img_data_x)
     dim = len(L)
@@ -298,15 +300,15 @@ def plot_streamline(
     y_dir = (view_dir + 2) % dim
     z_dir = view_dir
 
-    if x_data == None:
+    if x_data is None:
         x_data = np.linspace(0, L[x_dir], num=L[x_dir])
-    if y_data == None:
+    if y_data is None:
         y_data = np.linspace(0, L[y_dir], num=L[y_dir])
-    if z_data == None:
+    if z_data is None:
         z_data = np.linspace(0, L[z_dir], num=L[z_dir])
 
     if mode == "slice":
-        if z_slice == None:
+        if z_slice is None:
             z_slice_i = int(L[z_dir] / 2)
         else:
             dz_data = z_data[1] - z_data[0]
@@ -324,7 +326,7 @@ def plot_streamline(
         stream_data_y = img_data_y[slice_syntax]
 
     elif mode == "average":
-        if weight_data == None:
+        if weight_data is None:
             weight_data = np.ones_like(img_data_x)
 
         stream_data_x = np.average(img_data_x, weights=weight_data, axis=view_dir)
@@ -409,7 +411,8 @@ def plot_line_integral_convolution(
     if new_fig:
         fig, ax = plt.subplots(nrows=1, ncols=1)
 
-    plt.tight_layout()
+    if new_fig:  # only lay out a figure this function created
+        plt.tight_layout()
 
     L = np.shape(img_data_x)
     dim = len(L)
@@ -418,15 +421,15 @@ def plot_line_integral_convolution(
     y_dir = (view_dir + 2) % dim
     z_dir = view_dir
 
-    if x_data == None:
+    if x_data is None:
         x_data = np.linspace(0, L[x_dir], num=L[x_dir])
-    if y_data == None:
+    if y_data is None:
         y_data = np.linspace(0, L[y_dir], num=L[y_dir])
-    if z_data == None:
+    if z_data is None:
         z_data = np.linspace(0, L[z_dir], num=L[z_dir])
 
     if mode == "slice":
-        if z_slice == None:
+        if z_slice is None:
             z_slice_i = int(L[z_dir] / 2)
         else:
             dz_data = z_data[1] - z_data[0]
@@ -447,7 +450,7 @@ def plot_line_integral_convolution(
             alpha_arr = alpha_arr[slice_syntax]
 
     elif mode == "average":
-        if weight_data == None:
+        if weight_data is None:
             weight_data = np.ones_like(img_data_x)
 
         stream_data_x = np.average(img_data_x, weights=weight_data, axis=view_dir)
@@ -461,7 +464,7 @@ def plot_line_integral_convolution(
 
     lic_result = lic.lic(stream_data_y, stream_data_x, length=50)
 
-    stream_mag = np.sqrt(stream_data_x**2 + stream_data_x**2)
+    stream_mag = np.sqrt(stream_data_x**2 + stream_data_y**2)
 
     slc = ax.pcolormesh(
         x_data, y_data, lic_result, cmap="gray", alpha=alpha_arr, **kwargs

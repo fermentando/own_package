@@ -11,6 +11,12 @@ import matplotlib.pyplot as plt
 import math
 from matplotlib.ticker import ScalarFormatter
 from functools import partial
+import seaborn as sns
+
+cmap = sns.color_palette("plasma", as_cmap=True)
+
+plt.style.use("custom_plot")
+plt.rcParams["font.serif"] = ["DejaVu Serif"]
 
 
 class ImageConverter:
@@ -23,6 +29,21 @@ class ImageConverter:
 
         if not os.path.exists(self.saveDir): 
             os.makedirs(self.saveDir)
+
+    def cloud_radius(self):
+        """Return the inserted-cloud radius in simulation code-length units."""
+        input_options = (
+            ("strat.in", "problem/stratified_box", "r_cloud_inserted"),
+            ("turbulence.in", "problem/turbulence", "inject_blob_radius_0"),
+        )
+        for input_name, section, parameter in input_options:
+            input_path = os.path.join(self.generateDir, input_name)
+            if os.path.exists(input_path):
+                reader = AthenaPKInputFileReader(input_path)
+                return float(reader.get(section, parameter))
+        raise FileNotFoundError(
+            f"Could not find strat.in or turbulence.in in {self.generateDir}"
+        )
 
     def process_file(self, filename, typefile):
         """Processes a single file (slice or projection)"""
@@ -62,11 +83,35 @@ class ImageConverter:
 
     def process_multiplot_one_field_only(self, filename, field):
         """Processes a single file for multiplot"""
+        plt.style.use("custom_plot")
+        plt.rcParams["font.serif"] = ["DejaVu Serif"]
+        plt.rcParams["axes.grid"] = False
+        plt.rcParams["text.usetex"] = False
+        plt.rcParams["savefig.transparent"] = True
+        plt.rcParams["figure.facecolor"] = "none"
+        plt.rcParams["axes.facecolor"] = "none"
         index = int(filename.split("/")[-1].split(".")[2])
         output_path = os.path.join(self.saveDir, f"multiplot_{str(field)}_{index:03d}.png")
 
         if not os.path.exists(output_path):
             ds = yt.load(filename)
+            ds.define_unit(
+                "r_cl",
+                (self.cloud_radius(), "code_length"),
+                tex_repr=r"r_{\rm cl}",
+            )
+            chi_field = ("gas", "chi")
+            ds.add_field(
+                chi_field,
+                function=lambda field, data: (
+                    data[("gas", "density")]
+                    / data.ds.quan(2.0e-28, "g/cm**3")
+                ),
+                sampling_type="cell",
+                units="",
+                display_name=r"\chi",
+            )
+            if 'density' in field: field = chi_field
             if False:
                 left_edge, right_edge = ds.domain_left_edge, ds.domain_right_edge
 
@@ -81,11 +126,34 @@ class ImageConverter:
                                 left_edge=[left_edge[0], left_edge[1], left_edge[2]],
                         right_edge=[right_edge[0], y_cut, right_edge[2]])
 
-            proj = yt.ProjectionPlot(ds, 'z', field, weight_field='density')#, data_source=region, center = new_center)
+            proj = yt.ProjectionPlot(
+                ds,
+                "z",
+                field,
+                weight_field=("gas", "density") if field == chi_field else None,
+            )
 
-            proj.set_cmap(field, 'viridis')
-            #proj.set_zlim(field, 1e-26, 1e-22)
-            colorbar = proj.plots[field].cb
+            proj.set_figure_size(5.0)
+            proj.set_axes_unit("r_cl")
+            proj.set_cmap(field, "plasma")
+            if chi_field == field: 
+                proj.set_zlim(chi_field, 1.0, 1000.0)
+                proj.set_colorbar_label(field, r"$\chi$")
+            proj._setup_plots()
+            plot = proj.plots[field]
+            plot.figure.set_dpi(200)
+            plot.figure.patch.set_alpha(0.0)
+            for axis in plot.figure.axes:
+                axis.patch.set_alpha(0.0)
+                axis.tick_params(axis="both", which="both", colors="white")
+                axis.xaxis.label.set_color("white")
+                axis.yaxis.label.set_color("white")
+                axis.xaxis.get_offset_text().set_color("white")
+                axis.yaxis.get_offset_text().set_color("white")
+                axis.title.set_color("white")
+                for spine in axis.spines.values():
+                    spine.set_color("white")
+            colorbar = plot.cb
 
             #colorbar.ax.set_aspect(40)  
             #colorbar.ax.set_position([1.15, 0.1, 0.02, 0.8])  
@@ -99,6 +167,7 @@ class ImageConverter:
         """Processes a single file for multiplot"""
         index = int(filename.split("/")[-1].split(".")[2])
         output_path = os.path.join(self.saveDir, f"yt_movie_multiplot_{index:03d}.png")
+        
 
         if not os.path.exists(output_path):
             ds = yt.load(filename)
@@ -113,7 +182,7 @@ class ImageConverter:
             for field in fields.values():
                 if field == ('gas', 'density'):
                     p.set_zlim(field, 1e-26, 1e-22)
-                    p.set_cmap(field, "viridis")
+                    p.set_cmap(field, cmap)
                 elif field == ('gas', 'temperature'):
                     p.set_zlim(field, 1e4, 1e7)
                     p.set_cmap(field, "plasma")
@@ -166,7 +235,10 @@ class ImageConverter:
     def multiplot(self, mode = "all", init_frame = 0):
         """Runs multiplot generation in parallel"""
         file_list = np.sort(glob.glob(os.path.join(self.generateDir, "out/*prim.[0-9]*.phdf")))
-        file_list = file_list[init_frame:]
+        file_list = np.asarray([
+            filename for filename in file_list
+            if int(os.path.basename(filename).split(".")[2]) >= init_frame
+        ])
 
         with multiprocessing.Pool(processes=self.num_workers) as pool:
             if mode == "all":
@@ -184,12 +256,63 @@ class ImageConverter:
                 ).run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
             else:
                 field = mode
-                files = glob.glob(os.path.join(self.saveDir, f"multiplot_{field}_*.png"))
-                ffmpeg.input(
-                        os.path.join(self.saveDir, f"multiplot_{field}_*.png"),
-                        pattern_type='glob',
-                        framerate=max(len(files)//30, 2)
-                    ).output(os.path.join(self.saveDir, f"multiplot_{field}.mp4")).run(overwrite_output=True)
+                selected_indices = [
+                    int(os.path.basename(filename).split(".")[2])
+                    for filename in file_list
+                ]
+                files = [
+                    os.path.join(self.saveDir, f"multiplot_{field}_{index:03d}.png")
+                    for index in selected_indices
+                ]
+                framerate = max(20, 2)
+                first_index = selected_indices[0]
+                input_duration = len(files) / framerate
+                frame_pattern = os.path.join(
+                    self.saveDir, f"multiplot_{field}_%03d.png"
+                )
+
+                gif_input = ffmpeg.input(
+                    frame_pattern, start_number=first_index, framerate=framerate,
+                    t=input_duration,
+                ).filter("fps", fps=20)
+                gif_split = gif_input.filter_multi_output("split")
+                gif_frames = gif_split[0]
+                palette = gif_split[1].filter(
+                    "palettegen",
+                    reserve_transparent=1,
+                    transparency_color="ffffff",
+                )
+                ffmpeg.filter(
+                    [gif_frames, palette], "paletteuse", alpha_threshold=128
+                ).output(
+                    os.path.join(self.saveDir, f"multiplot_{field}.gif"), loop=0
+                ).run(overwrite_output=True)
+
+                probe = ffmpeg.probe(files[0])
+                video_stream = next(
+                    stream for stream in probe["streams"]
+                    if stream["codec_type"] == "video"
+                )
+                width = int(video_stream["width"])
+                height = int(video_stream["height"])
+                width += width % 2
+                height += height % 2
+                mp4_frames = ffmpeg.input(
+                    frame_pattern, start_number=first_index, framerate=framerate,
+                    t=input_duration,
+                )
+                black_background = ffmpeg.input(
+                    f"color=c=black:s={width}x{height}:r={framerate}", f="lavfi"
+                )
+                ffmpeg.overlay(
+                    black_background, mp4_frames, shortest=1, format="auto"
+                ).output(
+                    os.path.join(self.saveDir, f"multiplot_{field}.mp4"),
+                    vcodec="libx264",
+                    pix_fmt="yuv420p",
+                    crf=18,
+                    movflags="+faststart",
+                ).run(overwrite_output=True)
 
     def process_hist(self, filename):
         """Processes a single file for histogram"""

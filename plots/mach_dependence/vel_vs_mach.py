@@ -1,8 +1,9 @@
+import argparse
 import os
-import glob
 import re
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import astropy.units as u
 
 from stratified_box import StratifiedBox
@@ -10,9 +11,37 @@ from turbulent_box import TurbulentBox
 from cooling import get_c_s
 
 
+DEFAULT_PATHS = "/viper/ptmp/ferhi/InfallTurbulent/mach_dependence.txt"
+
+
 # -------------------------------
 # Utilities
 # -------------------------------
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Plot mean velocity versus Mach for runs in a path list."
+    )
+    parser.add_argument(
+        "paths_file", nargs="?", default=DEFAULT_PATHS,
+        help=f"Run list; blank and commented lines are ignored (default: {DEFAULT_PATHS})",
+    )
+    parser.add_argument(
+        "-o", "--output", default="mean_velocity_vs_mach.png",
+        help="Output figure (default: mean_velocity_vs_mach.png)",
+    )
+    parser.add_argument("--show", action="store_true", help="Display the figure")
+    return parser.parse_args()
+
+
+def read_paths(filename):
+    with open(filename) as handle:
+        return [
+            line.strip()
+            for line in handle
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+
+
 def read_hst(run):
     data = np.loadtxt(os.path.join(run, "out/parthenon.out1.hst"))
     data = np.where(data == 0, 1e-22, data)
@@ -27,8 +56,17 @@ def vel_evolution(run):
 
 
 def extract_r_value(path):
-    m = re.search(r"r([\d.]+)", path)
+    parts = os.path.normpath(path).split(os.sep)
+    radius_part = next(
+        (part for part in reversed(parts) if re.fullmatch(r"r[\d.]+(?:_.+)?", part)),
+        None,
+    )
+    m = re.match(r"r([\d.]+)", radius_part) if radius_part else None
     return float(m.group(1)) if m else None
+
+
+def radius_category(radius):
+    return "r5000" if np.isclose(radius, 5000.0) else "other"
 
 
 def get_mach_at_time(run_dir, target_teddy=1.2):
@@ -70,7 +108,8 @@ def get_mach_at_time(run_dir, target_teddy=1.2):
 # -------------------------------
 if __name__ == "__main__":
 
-    run_paths = sorted(glob.glob("/viper/ptmp/ferhi/StratDisk/m0.*/r*/burnin"))
+    args = parse_args()
+    run_paths = read_paths(args.paths_file)
 
     mach_list = []
     vavg_list = []
@@ -137,38 +176,51 @@ if __name__ == "__main__":
     verr_array = np.array(verr_list)
     r_array = np.array(r_list)
 
-    norm = LogNorm(vmin=0.1, vmax=100)
     cmap = plt.cm.viridis
 
     plt.figure(figsize=(7, 5))
 
-    sc = plt.scatter(
-        mach_array,
-        vavg_array,
-        c=r_array,
-        cmap=cmap,
-        norm=norm,
-        s=70,
-        edgecolor="k",
-        zorder=3
-    )
+    if not len(r_array):
+        raise SystemExit("No runs could be analyzed.")
 
-    plt.errorbar(
-        mach_array,
-        vavg_array,
-        yerr=verr_array,
-        fmt="none",
-        ecolor="k",
-        alpha=0.6,
-        zorder=2
-    )
+    norm = LogNorm(vmin=max(0.1, np.min(r_array)), vmax=np.max(r_array))
+    category_styles = {
+        "other": ("o", r"$r_{\rm cloud}<5000\ {\rm pc}$"),
+        "r5000": ("^", r"$r_{\rm cloud}=5000\ {\rm pc}$"),
+    }
+    categories = np.array([radius_category(radius) for radius in r_array])
+    sc = None
+    for category, (marker, _) in category_styles.items():
+        selected = categories == category
+        if not np.any(selected):
+            continue
+        sc = plt.scatter(
+            mach_array[selected], vavg_array[selected], c=r_array[selected],
+            cmap=cmap, norm=norm, marker=marker,
+            s=85 if category == "r5000" else 70,
+            edgecolor="k", zorder=3,
+        )
+        plt.errorbar(
+            mach_array[selected], vavg_array[selected], yerr=verr_array[selected],
+            fmt="none", ecolor="k", alpha=0.6, zorder=2,
+        )
 
     cbar = plt.colorbar(sc)
     cbar.set_label(r"$r_{\rm cloud}$ [pc]")
+    legend_handles = [
+        Line2D(
+            [], [], marker=marker, linestyle="none", color="k",
+            markerfacecolor="0.7", markersize=8, label=label,
+        )
+        for category, (marker, label) in category_styles.items()
+        if np.any(categories == category)
+    ]
+    plt.legend(handles=legend_handles)
 
     plt.xlabel(r"Mach number")
     plt.ylabel(r"$\langle v \rangle$ [km s$^{-1}$]")
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig("mean_velocity_vs_mach.png", dpi=300)
-    plt.show()
+    plt.savefig(args.output, dpi=300)
+    if args.show:
+        plt.show()
