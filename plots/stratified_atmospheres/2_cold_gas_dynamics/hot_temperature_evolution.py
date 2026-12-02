@@ -6,6 +6,7 @@ Injection and the log10(m/m0) = 2 time (cold_pressure_evolution conventions) are
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import os
 from multiprocessing import Pool
@@ -51,7 +52,7 @@ def main():
 
     run = args.run.rstrip("/")
     name = "_".join(run.split("/")[-2:])
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures", f"{name}_hot_temperature_evolution.png")
+    out = os.path.join(figure_dir(__file__), f"{name}_hot_temperature_evolution.png")
     cache = os.path.splitext(out)[0] + ".npz"
 
     sim = plane.StratifiedBox(run + "/strat.in", dir=run)

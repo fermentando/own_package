@@ -26,6 +26,7 @@ for the runs of tgrow_vs_mach.py (same exclusions and hand-set t_grow). Per-snap
 data/buoyancy_drainage/; the figure only reads the cache.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import pickle
 import sys
@@ -49,7 +50,7 @@ from hot_inflow_shells import circular_centre, code_units
 from mdot_by_surface_orientation import MU_VERTICAL, cold_mass_rate
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "buoyancy_drainage"
-FIGURES_DIR = Path(__file__).resolve().parents[1] / "figures"
+FIGURES_DIR = figure_dir(__file__)
 GAMMA = 5.0 / 3.0
 MYR = 3.15576e13
 # Shells in cells: the mixed layer is only a few cells thick at every r_cl.

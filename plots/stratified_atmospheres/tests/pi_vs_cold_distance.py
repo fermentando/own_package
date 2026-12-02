@@ -13,6 +13,7 @@ The reach of the deficit is where the median comes back into the null band. Hist
 data/pi_vs_cold_distance.npz.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from pathlib import Path
 
 import h5py
@@ -25,7 +26,8 @@ from scipy.ndimage import distance_transform_edt  # noqa: E402
 
 import utils as ut  # noqa: E402
 import tgrow_vs_mach as tv  # noqa: E402
-from overdensity_vs_mach import FIGURES, page_points  # noqa: E402
+from overdensity_vs_mach import TGROW_PAGE, page_points  # noqa: E402
+FIGURES = figure_dir(__file__)
 from supply_transition_radius import MYR, periodic_offsets  # noqa: E402
 
 DATA = tv.PLOTS_DIR / "data" / "pi_vs_cold_distance.npz"
@@ -38,7 +40,7 @@ LOG_PI_EDGES = np.linspace(-3.0, 1.0, 401)
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("runs", nargs="*", default=DEFAULT_RUNS, help="run labels as on the page")
-    parser.add_argument("--page", type=Path, default=FIGURES / "tgrow_vs_mach.html")
+    parser.add_argument("--page", type=Path, default=TGROW_PAGE)
     parser.add_argument("--n-tgrow", type=float, default=2.0, help="snapshot nearest t_inj + n t_grow")
     parser.add_argument("--t-cold", type=float, default=2e4, help="cold-gas cut [K]")
     parser.add_argument("-o", "--output", type=Path, default=FIGURES / "pi_vs_cold_distance.png")

@@ -26,6 +26,7 @@ with the null range as error bars. Results cached under data/hot_depletion_aroun
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import pickle
 import sys
@@ -42,7 +43,7 @@ import utils as ut
 import mach_support_regime_plane as plane
 from adjust_ics import StratifiedBox
 from hot_flux_divergence_vs_injection_mach import snapshot_number, snapshot_time_code
-from hot_scale_height_vs_injection_mach import FIGURES_DIR
+FIGURES_DIR = figure_dir(__file__)
 from mass_mdot_by_injection_mach import blob_injection_time
 from tgrow_by_radius_mach import find_input_file
 from tgrow_vs_mach import DEFAULT_CACHE, DEFAULT_SETTINGS

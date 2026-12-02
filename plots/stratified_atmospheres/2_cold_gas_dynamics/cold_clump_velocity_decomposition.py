@@ -17,6 +17,7 @@ Figures:
 Clump catalogues are cached in ~/Analysis/infall_survival_projections/ (pass --recompute to reread snapshots).
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 from multiprocessing import Pool
@@ -36,7 +37,7 @@ import infall_survival_velocity_pdf as ivp
 sys.argv = _argv
 
 isp = ivp.isp
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/cold_clump_velocity_decomposition.png"
+SAVE_PATH = str(figure_dir(__file__) / "cold_clump_velocity_decomposition.png")
 COMPONENTS = ivp.COMPONENTS  # (prim index, label): v_x2, v_x1, v_x3
 MIN_CELLS = 27  # clumps counted in N_clumps: at least this many cells (3^3)
 

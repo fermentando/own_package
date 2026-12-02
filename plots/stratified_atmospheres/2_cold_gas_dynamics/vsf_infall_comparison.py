@@ -14,6 +14,7 @@ The default lean loader keeps only the selected cells, so it runs on a login nod
 --loader original uses read_hdf5 and needs a compute node (~45 GB for the r50 boxes).
 """
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 
 # One BLAS thread per joblib worker: 64 threads per worker hits the login-node thread limit.
 for _variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -56,7 +57,7 @@ def parse_args():
     parser.add_argument("--loader", choices=["lean", "original"], default="lean",
                         help="lean: stream only the cold cells (fits a login node); "
                              "original: the script's read_hdf5-based loader (~45 GB per r50 snapshot)")
-    parser.add_argument("--outdir", type=Path, default=PLOTS_DIR / "figures" / "vsf_infall_comparison")
+    parser.add_argument("--outdir", type=Path, default=figure_dir(__file__, "vsf_infall_comparison"))
     return parser.parse_args()
 
 

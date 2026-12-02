@@ -17,6 +17,7 @@ Projections are cached in ~/Analysis/infall_survival_projections/ so restyling i
 pass --recompute to reread the snapshots.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import pickle
 import re
@@ -77,7 +78,7 @@ def plasma_with_floor(floor_rgb, switch_chi=3.0):
 # The hot gas takes the colour of the slow regions of the dimmed viridis LIC.
 CMAP = plasma_with_floor(LIC_DIM * 0.55 * np.array(plt.get_cmap(LIC_CMAP)(0.0)[:3]))
 CACHE_DIR = os.path.join(os.path.expanduser("~"), "Analysis", "infall_survival_projections")
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/infall_survival_projections.png"
+SAVE_PATH = str(figure_dir(__file__) / "infall_survival_projections.png")
 
 plt.style.use("custom_plot")
 plt.rcParams["font.serif"] = ["DejaVu Serif"]

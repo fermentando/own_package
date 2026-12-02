@@ -11,6 +11,7 @@ state the run started from can be told apart from what the driving does.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import pickle
 import sys
@@ -31,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ANALYSIS_CACHE = Path.home() / "Analysis" / "mach_support_10snap_vs_infall_tgrowfit.pkl"  # mach_support_regime_plane
 ANALYSIS_SETTINGS = HERE.parent / "common" / "details_run_overview_plot.json"
 GROUPS = ("r500", "r50/r10", "r5000")
-FIGURES_DIR = HERE.parent / "figures"
+FIGURES_DIR = figure_dir(__file__)
 DEFAULT_CACHE = HERE.parent / "data" / "hot_scale_height_cache.json"
 # Left out of the fit: the first starts from an already puffed-up atmosphere (H = 1.63 H_iso at
 # t = 0), the second is injected at snapshot 3, before the driving has reshaped the atmosphere.

@@ -10,6 +10,7 @@ For runs with an injected cloud, snapshots after the cold mass (history "mc") ex
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import os
 import sys
@@ -126,7 +127,7 @@ def main():
 
     run = args.run.rstrip("/")
     name = "_".join(run.split("/")[-2:])
-    out = args.out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures",
+    out = args.out or os.path.join(figure_dir(__file__),
                                    f"{name}_cold_pressure_evolution.png")
     cache = os.path.splitext(out)[0] + ".npz"
 

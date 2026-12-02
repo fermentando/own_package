@@ -7,6 +7,7 @@ Error bars are the standard deviation of v_infall over the same window as the me
 linear fits of <v_infall> against M for each size bin; dotted lines: mean g t_grow of each size bin.
 """
 from pathlib import Path
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,7 +17,7 @@ from matplotlib.lines import Line2D
 import mach_support_overview as overview
 import mach_support_regime_plane as plane
 
-DEFAULT_OUTPUT = plane.PLOTS_DIR / "figures" / "average_infall_velocity_vs_mach_overview.png"
+DEFAULT_OUTPUT = figure_dir(__file__) / "average_infall_velocity_vs_mach_overview.png"
 SIZE_COLOURS = [sns.color_palette("deep")[index] for index in (0, 1, 2)]  # by size bin, smallest first
 # Largest clouds (r_cl/H ~ 0.1) are kept only for g t_grow inside this range [km/s].
 LARGE_G_TGROW_RANGE = (80.0, 130.0)

@@ -9,6 +9,7 @@ the centroid of the cold gas (T < 2e4 K), periodic (minimum image) in x1 and x3.
 circles at R50 and R90. A second figure shows the cumulative distributions.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import pickle
 import sys
@@ -245,10 +246,10 @@ parser.add_argument("--times", type=float, nargs="+", default=None, help="t - t_
 parser.add_argument("--cs", choices=["hot", "mix", "cold"], default="hot",
                     help="Temperature of the sound speed in the c_s t_cool,mix CDF (T_base, sqrt(T_base T_cloud), T_cloud)")
 parser.add_argument("--output", default=None,
-                    help=f"Default ~/Figures/Comparative_analysis/{MACH}_radius_T1e5_slices[_tgrow].png")
+                    help=f"Default ~/Figures/StratifiedAtmospheres/1_overview/{MACH}_radius_T1e5_slices[_tgrow].png")
 ARGS = parser.parse_args()
 ARGS.times = ARGS.times or TIMES[ARGS.unit]
-ARGS.output = ARGS.output or (f"/u/ferhi/Figures/Comparative_analysis/{MACH}_radius_T1e5_slices"
+ARGS.output = ARGS.output or (f"{figure_dir(__file__)}/{MACH}_radius_T1e5_slices"
                               + ("_tgrow" if ARGS.unit == "t_grow" else "") + ".png")
 
 if __name__ == "__main__":

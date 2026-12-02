@@ -12,6 +12,7 @@ Gas that cools isobarically moves along the Pi = 1 line to delta ~ chi; gas that
 compressed reaches 1e4 K at low delta and Pi << 1. Histograms are cached in data/cold_pressure_balance.npz.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from pathlib import Path
 
 import h5py
@@ -23,7 +24,8 @@ from matplotlib.colors import LogNorm  # noqa: E402
 
 import utils as ut  # noqa: E402
 import tgrow_vs_mach as tv  # noqa: E402
-from overdensity_vs_mach import FIGURES, page_points  # noqa: E402
+from overdensity_vs_mach import TGROW_PAGE, page_points  # noqa: E402
+FIGURES = figure_dir(__file__)  # noqa: E402
 
 DATA = tv.PLOTS_DIR / "data" / "cold_pressure_balance.npz"
 DEFAULT_RUNS = ("m0.3/r10", "m0.6/r10", "m0.3/r500", "m0.8/r500", "m1.8/r5000")
@@ -35,7 +37,7 @@ PI_EDGES = np.logspace(-3.0, 1.0, 161)
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("runs", nargs="*", default=DEFAULT_RUNS, help="run labels as on the page (m0.3/r500, ...)")
-    parser.add_argument("--page", type=Path, default=FIGURES / "tgrow_vs_mach.html")
+    parser.add_argument("--page", type=Path, default=TGROW_PAGE)
     parser.add_argument("--t-cold", type=float, default=2e4, help="cold cells for the medians and bottom panels [K]")
     parser.add_argument("-o", "--output", type=Path, default=FIGURES / "cold_pressure_balance.png")
     parser.add_argument("--force", action="store_true", help="ignore the cache")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import hashlib
 import os
@@ -42,7 +43,7 @@ def parse_args():
     parser.add_argument("--paths-file", help="Text file with one simulation run directory per line")
     parser.add_argument(
         "--output",
-        default="/u/ferhi/Figures/hot_mass_temperature_velocity_evolution.png",
+        default=str(figure_dir(__file__) / "hot_mass_temperature_velocity_evolution.png"),
         help="Output figure path",
     )
     parser.add_argument(

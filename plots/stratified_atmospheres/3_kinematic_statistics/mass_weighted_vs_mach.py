@@ -9,6 +9,7 @@ tgrow_vs_mach.py --html (no snapshot is re-read):
 Straight lines log10(l_mass / l_cool) = a + b M are fitted in each r_cl/H band (see FIT_BANDS).
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import re
 from pathlib import Path
@@ -18,8 +19,8 @@ import numpy as np
 from matplotlib.colors import LogNorm
 
 PLOTS_DIR = Path(__file__).resolve().parents[1]
-DEFAULT_DATA = PLOTS_DIR / "figures" / "tgrow_fit" / "tgrow_vs_mach.html"
-DEFAULT_OUTPUT = PLOTS_DIR / "figures" / "tgrow_fit" / "mass_weighted_vs_mach.png"
+DEFAULT_DATA = step_figure_dir("5_growth", "tgrow_fit") / "tgrow_vs_mach.html"
+DEFAULT_OUTPUT = figure_dir(__file__) / "mass_weighted_vs_mach.png"
 GROUP_MARKERS = {"r50_r10": "s", "r500": "o", "r5000": "D"}
 GROUP_LABELS = {"r50_r10": r"$r_{\rm cl}=5$--$50$ pc", "r500": r"$r_{\rm cl}=500$ pc", "r5000": r"$r_{\rm cl}=5000$ pc"}
 COMPARE_COLOUR = "#d62728"

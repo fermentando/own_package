@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import argparse
 import numpy as np
@@ -32,7 +33,7 @@ def parse_args():
     )
     parser.add_argument(
         "--output",
-        help="Output figure path. Defaults to /u/ferhi/Figures/<save-name>_mass_vel_evolution.png.",
+        help="Output figure path. Defaults to ~/Figures/StratifiedAtmospheres/2_cold_gas_dynamics/<save-name>_mass_vel_evolution.png.",
     )
     parser.add_argument(
         "--list-runs",
@@ -360,7 +361,7 @@ if __name__ == "__main__":
 
     if not plot_hst:
         plt.tight_layout()
-    save_path = args.output or f"/u/ferhi/Figures/{saveFile}_mass_vel_evolution.png"
+    save_path = args.output or f"{figure_dir(__file__)}/{saveFile}_mass_vel_evolution.png"
     print(f"Saved to: {save_path}")
     plt.savefig(save_path)
     

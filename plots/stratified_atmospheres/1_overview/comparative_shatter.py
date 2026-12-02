@@ -1,4 +1,5 @@
 import numpy as np
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import matplotlib.pyplot as plt
 import os
 from read_hdf5 import read_hdf5
@@ -147,7 +148,7 @@ cbar.set_label(r'$\chi$', fontsize=20)
 plt.tight_layout()
 
 # Save and show
-save_path = '/u/ferhi/Figures/Comparative_analysis/comparative_density_projection_chi2_500l.png'
+save_path = str(figure_dir(__file__) / "comparative_density_projection_chi2_500l.png")
 print('Saved to ' + save_path)
 plt.savefig(save_path, dpi=300, bbox_inches='tight')
 plt.show()

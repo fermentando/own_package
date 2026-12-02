@@ -9,6 +9,7 @@ Time is t - t_inj in Myr, so runs with different Mach numbers share one axis.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 
@@ -22,7 +23,7 @@ import mach_support_regime_plane as plane  # noqa: E402
 import tgrow_vs_mach as tv  # noqa: E402
 from cold_pressure_evolution import KB, box_volume, injection_time, param, read_history  # noqa: E402
 
-FIGURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures")
+FIGURES = str(figure_dir(__file__))
 COLOURS = ["#1f4e79", "#d62728", "#2ca02c", "#9467bd"]
 
 

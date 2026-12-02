@@ -23,6 +23,7 @@ Results cached under data/mdot_by_surface_orientation.json.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -36,7 +37,7 @@ from scipy.ndimage import gaussian_filter
 import utils as ut
 from adjust_ics import StratifiedBox
 from hot_flux_divergence_vs_injection_mach import snapshot_number, snapshot_time_code
-from hot_scale_height_vs_injection_mach import FIGURES_DIR
+FIGURES_DIR = figure_dir(__file__)
 from mass_mdot_by_injection_mach import blob_injection_time
 from tgrow_by_radius_mach import find_input_file, history_columns
 

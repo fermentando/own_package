@@ -4,6 +4,7 @@ Left: the cloud falling without turbulence (m0/r500); right: the airborne cloud 
 Same snapshots, cache and Gaussian fits as the full figure, without panel titles.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 
@@ -16,7 +17,7 @@ import infall_survival_velocity_pdf as ivp
 sys.argv = _argv
 
 isp = ivp.isp
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/infall_survival_velocity_pdf_vx2_dark.png"
+SAVE_PATH = str(figure_dir(__file__) / "infall_survival_velocity_pdf_vx2_dark.png")
 COMPONENT = 2  # v_x2, the vertical velocity
 # Cold-gas PDF of signed v_x2 / v_w in the Multicloud paper's run, written by MulticloudPaper/Tv_cold_marginal_dark.py --signed
 MULTICLOUD_CACHE = "/viper/ptmp/ferhi/LEGACY/fvLism/01kc/fv01_30r/Analysis/cold_vx2_pdf_00050.npz"

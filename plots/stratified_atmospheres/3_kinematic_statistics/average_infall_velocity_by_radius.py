@@ -2,6 +2,7 @@
 """Average infall speed versus injection Mach for two cloud-radius classes."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import re
 
@@ -20,7 +21,7 @@ from mass_mdot_by_injection_mach import (
 
 
 DEFAULT_PATHS = "/viper/ptmp/ferhi/InfallTurbulent/mach_dependence.txt"
-DEFAULT_OUTPUT = "/u/ferhi/Figures/InfallTurbulent/average_infall_velocity_vs_injection_mach.png"
+DEFAULT_OUTPUT = str(figure_dir(__file__) / "average_infall_velocity_vs_injection_mach.png")
 
 
 def parse_args():

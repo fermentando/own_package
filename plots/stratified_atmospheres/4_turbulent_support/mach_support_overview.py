@@ -16,6 +16,7 @@ depend on H). Runs in MEASURED_H instead use their hot-gas density scale height 
 injection snapshot, with a dashed marker at their --h-factor position.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from collections import defaultdict
 from pathlib import Path
 
@@ -29,7 +30,7 @@ import mach_support_regime_plane as plane
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_SETTINGS = HERE.parent / "common" / "details_run_overview_plot.json"
-DEFAULT_OUTPUT = plane.PLOTS_DIR / "figures" / "mach_support_overview.png"
+DEFAULT_OUTPUT = figure_dir(__file__) / "mach_support_overview.png"
 
 CMAP = "vlag_r"  # seaborn's red-white-blue: red no infall, blue infall at g t_grow
 RED, BLUE = sns.color_palette("deep")[3], sns.color_palette("deep")[0]

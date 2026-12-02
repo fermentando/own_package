@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import yt 
 import glob
 import sys
@@ -82,8 +83,8 @@ if __name__ == "__main__":
         parts = RUNS[0].split('/')
         saveFile = f"{parts[-3]}/{parts[-2]}/{parts[-1]}"
         print('Saved to: ', saveFile)
-        if not os.path.exists(os.path.join('/u/ferhi/Figures/',f"{parts[-3]}/{parts[-2]}")): 
-            os.makedirs(os.path.join('/u/ferhi/Figures/',f"{parts[-3]}/{parts[-2]}"))
+        if not os.path.exists(os.path.join(str(figure_dir(__file__)),f"{parts[-3]}/{parts[-2]}")): 
+            os.makedirs(os.path.join(str(figure_dir(__file__)),f"{parts[-3]}/{parts[-2]}"))
 
     #run_paths = np.array([os.path.join(runDir, run) for run in RUNS])
     else:
@@ -95,8 +96,8 @@ if __name__ == "__main__":
         ])
         parts = runDir.split('/')
         saveFile = f"{parts[-2]}/{parts[-1]}"
-        if not os.path.exists(os.path.join('/u/ferhi/Figures/',parts[-2])): 
-            os.makedirs(os.path.join('/u/ferhi/Figures/',parts[-2]))
+        if not os.path.exists(os.path.join(str(figure_dir(__file__)),parts[-2])): 
+            os.makedirs(os.path.join(str(figure_dir(__file__)),parts[-2]))
 
     
     #cmap = plt.cm.get_cmap("hsv", len(RUNS))  
@@ -215,7 +216,7 @@ if __name__ == "__main__":
     ax.set_ylim(bottom=-2, top=1.)
 
     # Save and show
-    print(f"Saved to: /u/ferhi/Figures/res_test.pdf")
+    print(f"Saved to: {figure_dir(__file__)}/res_test.pdf")
     plt.tight_layout()
-    plt.savefig(f'/u/ferhi/Figures/res_test.pdf', dpi = 300, bbox_inches = 'tight')
+    plt.savefig(figure_dir(__file__) / 'res_test.pdf', dpi = 300, bbox_inches = 'tight')
     plt.show()

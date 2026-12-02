@@ -1,4 +1,5 @@
 from infalling_clouds import *
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 import matplotlib.pyplot as plt
 import astropy.units as u
@@ -121,6 +122,6 @@ if __name__ == "__main__":
     plt.xscale('log')
     plt.legend()
     plt.grid(True, alpha=0.3)
-    plt.savefig('vdiff.png')
+    plt.savefig(figure_dir(__file__) / 'vdiff.png')
 
 

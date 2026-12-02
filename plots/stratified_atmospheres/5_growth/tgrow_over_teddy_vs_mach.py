@@ -21,6 +21,7 @@ m_final / m_0: cold mass (history column 10) at the last .hst sample over the fi
 injection; the colour bar is capped at log10(m_final / m_0) = -MASS_CAP_DEX and +MASS_CAP_DEX.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import pickle
 from pathlib import Path
@@ -41,7 +42,7 @@ import average_infall_velocity_vs_injection_mach as infall_module
 # analyze_run only uses the size group as a label; extra runs (r0.5, r100, r1000, ...) have no r10-r5000 folder name.
 infall_module.cloud_size_group = lambda run: "other"
 
-FIGURES_DIR = Path(__file__).resolve().parents[1] / "figures"
+FIGURES_DIR = figure_dir(__file__)
 MYR = 3.15576e13
 CONSTANT_TGROW_SIZES = (50, 500, 5000)  # cloud radius [pc]; r5 uses t_2
 MAX_FIT_ERROR = 0.25  # largest tgrow_error / tgrow of a fit used for the constant t_grow

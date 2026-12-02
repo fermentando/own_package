@@ -9,6 +9,7 @@ Left: cold volume with chi below a threshold against the threshold; right: total
 by default the initial chi = 100) cold volume.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ def parse_args():
     parser.add_argument("--chi-max", type=float, default=100.0, help="Cold gas with chi below this counts as underdense")
     parser.add_argument("--cache", type=Path, default=tv.DEFAULT_CACHE)
     parser.add_argument("--settings", type=Path, default=tv.DEFAULT_SETTINGS)
-    parser.add_argument("--output", type=Path, default=tv.PLOTS_DIR / "figures" / "tgrow_fit" / "underdense_cold_volume_m0.5.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__, "tgrow_fit") / "underdense_cold_volume_m0.5.png")
     return parser.parse_args()
 
 

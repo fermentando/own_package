@@ -2,6 +2,7 @@
 """Plot the standalone r500 growth-time evolution panel versus injection Mach."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def parse_args():
         default=None,
         help=(
             "Output figure path. Default: "
-            "/u/ferhi/Figures/<paths_file>_tgrow_r500.png"
+            "~/Figures/StratifiedAtmospheres/5_growth/<paths_file>_tgrow_r500.png"
         ),
     )
     parser.add_argument(
@@ -60,7 +61,7 @@ def parse_args():
 
 
 def default_output(paths_file):
-    return Path("/u/ferhi/Figures") / f"{paths_file.expanduser().stem}_tgrow_r500.png"
+    return figure_dir(__file__) / f"{paths_file.expanduser().stem}_tgrow_r500.png"
 
 
 def plot_r500(results, output, time_unit):

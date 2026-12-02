@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import yt 
 import glob
 import sys
@@ -184,6 +185,6 @@ for axs in [ax[0, 0], ax[0, 1]]:
 
 
 ax[0,0].set_ylim(-3, 1)
-print("Saving figure to /u/ferhi/Figures/other_cases_evolution.png")
-plt.savefig('/u/ferhi/Figures/other_cases_evolution.png', dpi = 300, bbox_inches = 'tight')
+print(f"Saving figure to {figure_dir(__file__)}/other_cases_evolution.png")
+plt.savefig(figure_dir(__file__) / "other_cases_evolution.png", dpi = 300, bbox_inches = 'tight')
 plt.show()

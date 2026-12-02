@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import re
 import glob
 import argparse
@@ -400,6 +401,6 @@ if __name__ == "__main__":
 
     plt.tight_layout()
 
-    save_path = f"/u/ferhi/Figures/{saveFile}_cleaned.png"
+    save_path = f"{figure_dir(__file__)}/{saveFile}_cleaned.png"
     print(f"Saved to: {save_path}")
     plt.savefig(save_path)

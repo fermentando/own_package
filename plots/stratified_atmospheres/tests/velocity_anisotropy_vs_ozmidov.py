@@ -21,6 +21,7 @@ Right: A(x2) profiles against (x2 - x2_mid) / H_iso, coloured by l_O / L.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import sys
 from pathlib import Path
@@ -36,7 +37,8 @@ from froude_ozmidov_vs_injection_mach import (DEFAULT_CACHE as FROUDE_CACHE, buo
                                               cloud_froude_and_ozmidov, isothermal_buoyancy_frequency,
                                               measure_run as froude_measure_run)
 from hot_flux_divergence_vs_injection_mach import snapshot_number, snapshot_time_code
-from hot_scale_height_vs_injection_mach import FIGURES_DIR, GROUPS, analysis_runs, box_height_cm, short_box
+from hot_scale_height_vs_injection_mach import GROUPS, analysis_runs, box_height_cm, short_box  # noqa: E402
+FIGURES_DIR = figure_dir(__file__)
 from mass_mdot_by_injection_mach import blob_injection_time
 from ozmidov_over_L_vs_injection_mach import MARKERS
 from tgrow_by_radius_mach import find_input_file

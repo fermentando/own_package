@@ -5,6 +5,7 @@ Size is the equivalent-sphere radius r_eq = (3 N_cells dx^3 / 4 pi)^(1/3) in r_c
 Clump catalogues are shared with (and cached by) clump_height_r50.py.
 """
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 
 import matplotlib.pyplot as plt
@@ -17,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clump_count_r50 import RUNS, T_TAG, select_snapshots, temp_label
 from clump_height_r50 import load_clumps
 
-OUTPUT = f"/u/ferhi/Figures/clump_size_height_r50_m0.1_m0.8_{T_TAG}.png"
+OUTPUT = f"{figure_dir(__file__)}/clump_size_height_r50_m0.1_m0.8_{T_TAG}.png"
 BIN_WIDTH = 5.0  # r_cl, for the binned median
 MIN_PER_BIN = 1
 

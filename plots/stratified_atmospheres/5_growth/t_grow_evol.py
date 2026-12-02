@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import numpy as np
 import matplotlib.pyplot as plt
@@ -265,6 +266,6 @@ if __name__ == "__main__":
 
     plt.tight_layout()
 
-    save_path = f"/u/ferhi/Figures/{saveFile}_2x2.png"
+    save_path = f"{figure_dir(__file__)}/{saveFile}_2x2.png"
     print(f"Saved to: {save_path}")
     plt.savefig(save_path)

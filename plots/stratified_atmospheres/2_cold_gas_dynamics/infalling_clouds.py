@@ -1,6 +1,7 @@
 import numpy as np
 import scipy.integrate
 import matplotlib.pyplot as plt
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from cooling import get_t_cool_n, load_cooling_table
 import astropy.units as u
 import astropy.constants as C
@@ -320,5 +321,6 @@ if __name__ == "__main__":
         if i ==2: ax_bot.set_ylim(0, 80)
 
     plt.tight_layout()
-    print("Saving figure to: '/u/ferhi/own_package/plots/multiplot_evolution.png' ")
-    plt.savefig('/u/ferhi/own_package/plots/multiplot_evolution.png')
+    output = figure_dir(__file__) / "multiplot_evolution.png"
+    print(f"Saving figure to: {output}")
+    plt.savefig(output)

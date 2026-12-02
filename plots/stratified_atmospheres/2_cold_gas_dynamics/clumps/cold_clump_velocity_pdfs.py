@@ -2,6 +2,7 @@
 """Save instantaneous-mdot-weighted and unweighted cold-clump velocity PDFs."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import csv
 import os
 import sys
@@ -66,7 +67,7 @@ def default_output_dir(run):
         raise ValueError(
             f"{run} is not below {SOURCE_ROOT}; pass --output-dir explicitly"
         ) from exc
-    return Path.home() / "Figures" / relative / "cold_vel_pdf"
+    return figure_dir(__file__) / relative / "cold_vel_pdf"
 
 
 def snapshot_number(path):

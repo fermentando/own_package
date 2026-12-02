@@ -13,6 +13,7 @@ number, M_inj / sqrt(3), and c_s,cold = c_s,hot / sqrt(chi).
 PDFs are cached in ~/Analysis/infall_survival_projections/ (pass --recompute to reread snapshots).
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 from multiprocessing import Pool
@@ -39,7 +40,7 @@ RUNS = [
 ]
 COMPONENTS = [(2, r"v_{x_2}"), (1, r"v_{x_1}"), (3, r"v_{x_3}")]  # prim index, label
 HOT_TEMP = 3e5  # hot gas for its velocity dispersion: T above this [K]
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/infall_survival_velocity_pdf.png"
+SAVE_PATH = str(figure_dir(__file__) / "infall_survival_velocity_pdf.png")
 
 
 def cold_velocities(path, pars, temp_cut):

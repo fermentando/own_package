@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import hashlib
 import os
@@ -705,7 +706,7 @@ def parse_args():
     )
     parser.add_argument(
         "--output",
-        default="cold_mass_velocity_evolution.png",
+        default=str(figure_dir(__file__) / "cold_mass_velocity_evolution.png"),
         help="Output figure path",
     )
     return parser.parse_args()

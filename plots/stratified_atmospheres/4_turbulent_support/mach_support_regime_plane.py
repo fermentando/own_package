@@ -17,6 +17,7 @@ average_infall_velocity_vs_injection_mach.py. Results are shared with that
 notebook through ~/Analysis/mach_support_10snap_vs_infall.pkl.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import pickle
 from pathlib import Path
 from types import SimpleNamespace
@@ -55,7 +56,7 @@ DEFAULT_PATHS_FILE = "/viper/ptmp/ferhi/InfallTurbulent/mach_dependence.txt"
 # Fitted-t_grow analysis with every available run; the earlier cache
 # (mach_support_10snap_vs_infall.pkl, mean m/mdot t_grow) is left as it was.
 DEFAULT_CACHE = Path.home() / "Analysis" / "mach_support_10snap_vs_infall_tgrowfit.pkl"
-DEFAULT_OUTPUT = PLOTS_DIR / "figures" / "mach_support_regime_plane.png"
+DEFAULT_OUTPUT = figure_dir(__file__) / "mach_support_regime_plane.png"
 HOT_TEMPERATURE_CUT = 1e5  # K
 
 # These settings exactly match average_infall_velocity_vs_injection_mach.py defaults.

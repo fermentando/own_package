@@ -8,6 +8,7 @@ in mach_support_regime_plane.py) and sqrt(alpha H g) (= (2/5) c_s,hot for alpha 
 that goes with t_2 = sqrt(alpha H / g)) are drawn for comparison.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from pathlib import Path
 
 import astropy.units as u
@@ -78,7 +79,7 @@ def main():
     ax_m.set_xlabel("time since injection [Myr]")
     ax_m.grid(alpha=0.3)
 
-    output = args.output or PLOTS_DIR / "figures" / "cold_vturb" / (
+    output = args.output or figure_dir(__file__, "cold_vturb") / (
         f"{args.runs[0].parts[-2]}_{args.runs[0].parts[-1]}.png" if len(args.runs) == 1 else "cold_vturb.png")
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=200)

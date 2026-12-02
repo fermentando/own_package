@@ -7,6 +7,7 @@ must match exactly (they are set by the setup) and Mach is treated as fixed with
 when all its runs lie within MACH_TOLERANCE of each other. Undriven runs (M = 0) are left out.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import pickle
 import re
 from pathlib import Path
@@ -44,7 +45,7 @@ def parse_args():
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--extra", type=Path, default=DEFAULT_EXTRA)
     parser.add_argument("--output", type=Path,
-                        default=PLOTS_DIR / "figures" / "gradp_eddy_vs_mach_HL_rcL.png")
+                        default=figure_dir(__file__) / "gradp_eddy_vs_mach_HL_rcL.png")
     return parser.parse_args()
 
 

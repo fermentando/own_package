@@ -9,6 +9,7 @@ Undriven runs (M ~ 0) have no expected P_turb and are left out.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import os
 import sys
@@ -22,7 +23,8 @@ import numpy as np
 import mach_support_regime_plane as plane  # noqa: E402
 from cold_pressure_evolution import KB, box_volume, injection_time, param, read_history  # noqa: E402
 
-FIGURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures")
+FIGURES = str(figure_dir(__file__))
+CACHES = str(step_figure_dir("2_cold_gas_dynamics"))  # written by cold_pressure_evolution.py
 SUFFIX = "_cold_pressure_evolution.npz"
 # marker and colour by the inserted cloud radius in pc
 CLOUD_STYLES = {5: ("s", "#1f4e79"), 50: ("^", "#2ca02c"), 500: ("o", "#d62728"), 5000: ("D", "#7b3294")}
@@ -77,14 +79,14 @@ def run_plateau(cache, tol, tail):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("caches", nargs="*", help=f"*{SUFFIX} caches (default: all in stratified_atmospheres/figures)")
+    parser.add_argument("caches", nargs="*", help=f"*{SUFFIX} caches (default: all in ~/Figures/StratifiedAtmospheres/2_cold_gas_dynamics)")
     parser.add_argument("--tol", type=float, default=0.3, help="plateau band half-width in dex (default: 0.3)")
     parser.add_argument("--tail", type=float, default=1 / 3,
                         help="fraction of the last snapshots that sets the plateau level (default: 1/3)")
     parser.add_argument("--out", default=os.path.join(FIGURES, "saturated_pressure_ratio_vs_mach.png"))
     args = parser.parse_args()
 
-    caches = args.caches or sorted(glob.glob(os.path.join(FIGURES, "*" + SUFFIX)))
+    caches = args.caches or sorted(glob.glob(os.path.join(CACHES, "*" + SUFFIX)))
     rows = [r for r in (run_plateau(c, args.tol, args.tail) for c in caches) if r is not None]
     print(f"{'run':40s} {'M':>6s} {'Pturb/Pth':>10s} {'Pturb/Pdrive':>12s} {'rho c_h^2/Pth':>13s} {'n':>4s} {'t frac':>6s}")
     for r in sorted(rows, key=lambda r: r["mach"]):

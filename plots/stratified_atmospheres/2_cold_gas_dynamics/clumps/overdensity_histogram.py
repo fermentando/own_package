@@ -5,6 +5,7 @@ Cold gas is T < sqrt(T_cloud T_hot) (or T < --t-cold) and rho_hot_shell the mean
 One panel per snapshot number, one line per run.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def parse_args():
     parser.add_argument("--t-cold", type=float, default=None, help="Cold cut in K (default: sqrt(T_cloud T_hot))")
     parser.add_argument("--bins", type=int, default=100)
     parser.add_argument("--range", type=float, nargs=2, default=(-1.0, 4.0), help="log10(rho / rho_hot) range")
-    parser.add_argument("--output", type=Path, default=PLOTS_DIR / "figures" / "overdensity_histogram.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__) / "overdensity_histogram.png")
     return parser.parse_args()
 
 

@@ -1,4 +1,5 @@
 import numpy as np
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import matplotlib.pyplot as plt
 import os
 import re
@@ -330,7 +331,7 @@ cbar.set_label(mode_config["label"], fontsize=20, color="white")
 plt.tight_layout()
 
 # Save and show
-save_path = "/u/ferhi/Figures/Comparative_analysis/infall_turbulence_comparison_" + mode_config["save_suffix"] + ".png"
+save_path = f"{figure_dir(__file__)}/infall_turbulence_comparison_" + mode_config["save_suffix"] + ".png"
 print('Saved to ' + save_path)
 plt.savefig(save_path, dpi=300, bbox_inches='tight')
 plt.show()

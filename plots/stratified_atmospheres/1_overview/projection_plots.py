@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import yt 
 import glob
 import sys
@@ -346,7 +347,7 @@ if __name__ == "__main__":
 
     sim = ImageConverter(
         os.path.join("/viper/ptmp/ferhi/", SIM_DIR),
-        os.path.join(homeDir, "Figures", SIM_DIR),
+        str(figure_dir(__file__, SIM_DIR)),
         num_workers=N_procs
     )
 

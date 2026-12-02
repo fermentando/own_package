@@ -9,6 +9,7 @@ by its mass (when one clump holds more than half the cold mass, its own width), 
 range as error bars. Clouds with log10(m/m0) < 0 at the chosen snapshot (being destroyed) are drawn faded.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 from multiprocessing import Pool
@@ -24,7 +25,7 @@ import cold_clump_velocity_decomposition as ccvd
 import cold_sigma_vs_injection_mach as csm
 sys.argv = _argv
 
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/clump_width_vs_injection_mach.png"
+SAVE_PATH = str(figure_dir(__file__) / "clump_width_vs_injection_mach.png")
 SIZE_COLOURS = csm.SIZE_COLOURS
 MIN_CELLS = ccvd.MIN_CELLS
 

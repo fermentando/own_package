@@ -2,6 +2,7 @@
 """Plot the cold-gas mean x2 velocity from primitive snapshots 30 onward."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import re
 from pathlib import Path
 
@@ -54,8 +55,8 @@ def parse_args():
         "-o",
         "--output",
         type=Path,
-        default=Path("cold_x2_velocity_vs_time.png"),
-        help="Output figure (default: cold_x2_velocity_vs_time.png).",
+        default=figure_dir(__file__) / "cold_x2_velocity_vs_time.png",
+        help="Output figure (default: ~/Figures/StratifiedAtmospheres/2_cold_gas_dynamics/).",
     )
     parser.add_argument(
         "--table",

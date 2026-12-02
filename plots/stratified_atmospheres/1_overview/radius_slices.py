@@ -7,6 +7,7 @@ each x2 layer of the slice. The slice plane is the rho-weighted x3 centroid of c
 Helpers (t_cc, snapshot lookup, injection height, colour map) come from infall_survival_projections.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 from multiprocessing import Pool
@@ -102,7 +103,7 @@ parser.add_argument("--n_procs", type=int, default=4)
 parser.add_argument("--xlim", type=float, nargs=2, default=[-24.0, 24.0], help="x1 range [r_cl]")
 parser.add_argument("--ylim", type=float, nargs=2, default=None, help="y - y_inj range [r_cl] (default full box)")
 parser.add_argument("--dpi", type=float, default=200)
-parser.add_argument("--output", default=f"/u/ferhi/Figures/Comparative_analysis/{MACH}_radius_slices.png")
+parser.add_argument("--output", default=str(figure_dir(__file__) / f"{MACH}_radius_slices.png"))
 ARGS = parser.parse_args()
 isp.ARGS.recompute = False  # use its cached injection heights
 

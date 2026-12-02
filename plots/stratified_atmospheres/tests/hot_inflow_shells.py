@@ -23,6 +23,7 @@ Results under data/hot_inflow_shells_<run>_<snapshot>.json.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 from pathlib import Path
 
@@ -34,7 +35,7 @@ import utils as ut
 from adjust_ics import StratifiedBox
 from hot_depletion_around_clouds import hot_row_mean
 from hot_flux_divergence_vs_injection_mach import snapshot_number, snapshot_time_code
-from hot_scale_height_vs_injection_mach import FIGURES_DIR
+FIGURES_DIR = figure_dir(__file__)
 from mass_mdot_by_injection_mach import blob_injection_time
 from mdot_by_surface_orientation import MU_VERTICAL, cold_mass_rate, load_fields
 from tgrow_by_radius_mach import find_input_file

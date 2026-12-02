@@ -12,6 +12,7 @@ Measured t_grow, exclusions and hand-set windows are taken as in tgrow_vs_mach.p
 crosses are coloured by the measured injection Mach number.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import contextlib
 import io
 from pathlib import Path
@@ -42,7 +43,7 @@ def parse_args():
                         help="Draw t_1 proportional to (r_cl/H)^(1/2) (fixed t_cool, M, H) through this point")
     parser.add_argument("--estimate-runs", type=Path, nargs="*", default=[],
                         help="Runs not in the cache yet (still running): fitted on the data so far, drawn as stars")
-    parser.add_argument("--output", type=Path, default=PLOTS_DIR / "figures" / "tgrow_fit" / "tgrow_vs_rcl_over_H.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__, "tgrow_fit") / "tgrow_vs_rcl_over_H.png")
     return parser.parse_args()
 
 

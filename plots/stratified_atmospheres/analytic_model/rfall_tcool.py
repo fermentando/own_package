@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 
 cooling = [6.5e-7, 1.874e-02, 3.860e-05, 2.7e-3, 1e-5, 1e-1, 1e-3, 1e-5, 1e-4]
@@ -28,4 +29,4 @@ plt.legend()
 plt.ylim(bottom = 1e-2)
 
 plt.tight_layout()
-plt.savefig("/u/ferhi/own_package/plots/cloud_radius_cooling.png", dpi=300)
+plt.savefig(figure_dir(__file__) / "cloud_radius_cooling.png", dpi=300)

@@ -18,6 +18,7 @@ sum(dA rho_hot(y)) over the cold surface. rho_hot(y), the mean density of T > HO
 layer, is also the reference of the cold-gas overdensities chi = rho / rho_hot(y), so the stratification drops out.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import pickle
 from pathlib import Path
@@ -50,7 +51,7 @@ def parse_args():
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--settings", type=Path, default=DEFAULT_SETTINGS,
                         help="Exclusions and t_grow fit windows exported from the .html page")
-    parser.add_argument("--output", type=Path, default=PLOTS_DIR / "figures" / "tgrow_fit" / "tgrow_vs_mach_and_rcl_over_H.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__, "tgrow_fit") / "tgrow_vs_mach_and_rcl_over_H.png")
     parser.add_argument("--html", action="store_true",
                         help="Also write an interactive t_grow-Mach page (<output>.html) showing each run's t_grow fit")
     parser.add_argument("--area-tgrow", type=float, default=3.0,

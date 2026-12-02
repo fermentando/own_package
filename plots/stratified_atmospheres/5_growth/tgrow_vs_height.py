@@ -19,6 +19,7 @@ are coloured by the measured injection Mach number. Run parameters come from eac
 strat.in, read from a temporary copy because StratifiedBox rewrites the file it loads.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import pickle
 import shutil
 import tempfile
@@ -49,7 +50,7 @@ def parse_args():
     parser.add_argument("--zmin", type=float, default=-4.0, help="Lowest z_eff / H")
     parser.add_argument("--zmax", type=float, default=12.0, help="Highest z_eff / H")
     parser.add_argument("--tmax", type=float, default=1e4, help="Points above this t_grow [Myr] are not drawn")
-    parser.add_argument("--output", type=Path, default=PLOTS_DIR / "figures" / "tgrow_fit" / "tgrow_vs_height.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__, "tgrow_fit") / "tgrow_vs_height.png")
     return parser.parse_args()
 
 

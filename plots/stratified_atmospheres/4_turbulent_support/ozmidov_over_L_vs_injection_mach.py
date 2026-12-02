@@ -17,6 +17,7 @@ blue falls) instead of L / H_iso. --dark uses the dark theme of mach_support_ove
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -25,7 +26,8 @@ from matplotlib.colors import LogNorm
 import utils as ut
 from froude_ozmidov_vs_injection_mach import (DEFAULT_CACHE, buoyancy_frequency, cloud_froude_and_ozmidov,
                                               isothermal_buoyancy_frequency, measure_run)
-from hot_scale_height_vs_injection_mach import FIGURES_DIR, GROUPS, load_results, short_box
+from hot_scale_height_vs_injection_mach import GROUPS, load_results, short_box  # noqa: E402
+FIGURES_DIR = figure_dir(__file__)
 
 MARKERS = {5: "D", 50: "s", 500: "o", 5000: "^"}  # cloud radius [pc]
 # Foreground (lines, labels, legend), marker edges and reference lines; --dark matches mach_support_overview.py.

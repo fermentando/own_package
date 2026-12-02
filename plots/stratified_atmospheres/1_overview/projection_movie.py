@@ -18,6 +18,7 @@ The per-snapshot maps are cached (--cache-dir), so re-rendering does not re-read
 Frames are encoded with the ffmpeg command-line tool (module load ffmpeg).
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import multiprocessing
 import subprocess
 import sys
@@ -224,7 +225,7 @@ def main():
         plt.close(fig)
     print(f"rendered {len(frames)} frames in {frame_dir}")
 
-    output = args.output or PLOTS_DIR / "figures" / "movies" / f"{name.replace('/', '_')}_{stem}{tag}.mp4"
+    output = args.output or figure_dir(__file__, "movies") / f"{name.replace('/', '_')}_{stem}{tag}.mp4"
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(args.fps),
                     "-i", str(frame_dir / "frame_%04d.png"),

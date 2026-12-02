@@ -5,6 +5,7 @@
 t_end = 2 * 100 * r_cl / (mach * c_s,hot), clipped to the last available snapshot.
 """
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 
 import matplotlib.pyplot as plt
@@ -23,7 +24,7 @@ N_SNAPSHOTS = 10
 TEMP_CUT = 2e4
 T_TAG = f"T{TEMP_CUT:.0e}"  # appended to output names
 N_JOBS = 8
-OUTPUT = f"/u/ferhi/Figures/clump_count_r50_m0.1_m0.8_{T_TAG}.png"
+OUTPUT = f"{figure_dir(__file__)}/clump_count_r50_m0.1_m0.8_{T_TAG}.png"
 
 
 def temp_label():

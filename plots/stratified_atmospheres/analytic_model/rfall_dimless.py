@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 import astropy.units as u
 from cooling import load_cooling_table, get_c_s
@@ -33,4 +34,4 @@ ax.set_xlabel(r"$r_{cl} / H$")
 plt.legend()
 
 plt.tight_layout()
-plt.savefig("/u/ferhi/own_package/plots/infall_rcl.png", dpi=300)
+plt.savefig(figure_dir(__file__) / "infall_rcl.png", dpi=300)

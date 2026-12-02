@@ -6,6 +6,7 @@ its cells. Heights are given relative to the injection height in units of r_cl.
 Uses the same snapshots as clump_count_r50.py.
 """
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import sys
 
 import matplotlib.pyplot as plt
@@ -18,8 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clump_count_r50 import N_JOBS, RUNS, T_TAG, TEMP_CUT, select_snapshots
 from read_hdf5 import read_hdf5
 
-OUTPUT = f"/u/ferhi/Figures/clump_height_r50_m0.1_m0.8_{T_TAG}.png"
-CACHE_DIR = "/u/ferhi/Figures/.clump_height_r50_cache"
+OUTPUT = f"{figure_dir(__file__)}/clump_height_r50_m0.1_m0.8_{T_TAG}.png"
+CACHE_DIR = str(figure_dir(__file__) / ".clump_height_r50_cache")
 BIN_WIDTH = 2.0  # r_cl
 
 

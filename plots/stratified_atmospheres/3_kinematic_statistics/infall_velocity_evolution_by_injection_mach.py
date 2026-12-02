@@ -1,6 +1,7 @@
 """Plot cold-gas infall velocity evolution, colored by injection Mach number."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 
 import astropy.units as u
@@ -22,10 +23,7 @@ from mass_mdot_by_injection_mach import (
 
 
 DEFAULT_PATHS = "/viper/ptmp/ferhi/InfallTurbulent/mach_dependence.txt"
-DEFAULT_OUTPUT = (
-    "/u/ferhi/Figures/InfallTurbulent/"
-    "mach_dependence_infall_velocity_evolution_all.png"
-)
+DEFAULT_OUTPUT = str(figure_dir(__file__) / "mach_dependence_infall_velocity_evolution_all.png")
 
 
 def parse_args():

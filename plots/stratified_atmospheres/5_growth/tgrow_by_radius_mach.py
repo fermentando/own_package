@@ -2,6 +2,7 @@
 """Plot cold-gas growth time evolution in radius-group panels."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import re
 import sys
@@ -40,7 +41,7 @@ def parse_args():
         "--output",
         type=Path,
         default=None,
-        help="Output figure path. Default: /u/ferhi/Figures/<paths_file>_tgrow_by_radius.png",
+        help="Output figure path. Default: ~/Figures/StratifiedAtmospheres/5_growth/<paths_file>_tgrow_by_radius.png",
     )
     parser.add_argument(
         "--smooth-window",
@@ -257,7 +258,7 @@ def extract_curve(run_dir, args):
 
 def default_output(paths_file):
     stem = paths_file.expanduser().stem
-    return Path("/u/ferhi/Figures") / f"{stem}_tgrow_by_radius.png"
+    return figure_dir(__file__) / f"{stem}_tgrow_by_radius.png"
 
 
 

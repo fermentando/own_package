@@ -21,6 +21,7 @@ The three panels' data are collected in data/w2_gradient_three_panel.npz; pass
 """
 
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 
 # Prevent BLAS libraries from spawning one worker per CPU on compute nodes.
 for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
@@ -43,7 +44,7 @@ ut.AthenaPKInputFileReader.save = lambda self: None  # never rewrite strat.in
 
 PLOTS_DIR = Path(__file__).resolve().parents[1]
 DATA_FILE = PLOTS_DIR / "data" / "w2_gradient_three_panel.npz"
-DEFAULT_OUTPUT = PLOTS_DIR / "figures" / "w2_gradient_three_panel.png"
+DEFAULT_OUTPUT = figure_dir(__file__) / "w2_gradient_three_panel.png"
 ANALYSIS_DIR = Path.home() / "Analysis"
 
 RUN_LIST = Path("/viper/ptmp/ferhi/InfallTurbulent/mach_dependence.txt")

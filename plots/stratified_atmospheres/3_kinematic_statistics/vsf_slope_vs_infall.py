@@ -10,6 +10,7 @@ vsf_infall_comparison.py; <v_infall> from the mach_support_regime_plane cache
 (~/Analysis/mach_support_10snap_vs_infall.pkl), whose run list is used by default.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import csv
 import glob
 import importlib.util
@@ -39,7 +40,7 @@ def parse_args():
     parser.add_argument("--t-over-tnorm", type=float, default=1.4)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--n-jobs", type=int, default=8)
-    parser.add_argument("--outdir", type=Path, default=PLOTS_DIR / "figures" / "vsf_infall_comparison")
+    parser.add_argument("--outdir", type=Path, default=step_figure_dir("2_cold_gas_dynamics", "vsf_infall_comparison"))
     return parser.parse_args()
 
 

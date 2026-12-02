@@ -16,6 +16,7 @@ against time since injection, normalised by the injected cloud density. The
 per-snapshot sums are cached in ~/Analysis so reruns only read new snapshots.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -42,7 +43,7 @@ DEFAULT_RUNS = [
     BASE / "m0.275/r10_Sigma314",
 ]
 PLOTS_DIR = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = PLOTS_DIR / "figures" / "cold_density_evolution_r5.png"
+DEFAULT_OUTPUT = figure_dir(__file__) / "cold_density_evolution_r5.png"
 DEFAULT_CACHE_DIR = Path.home() / "Analysis" / "cold_density_r5"
 
 

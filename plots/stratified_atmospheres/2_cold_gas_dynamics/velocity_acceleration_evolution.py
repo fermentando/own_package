@@ -2,6 +2,7 @@
 """Plot infall velocity, acceleration, and shear-time evolution for one run."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 
 import matplotlib.pyplot as plt
@@ -64,7 +65,7 @@ def default_output(run):
     mach_name = os.path.basename(os.path.dirname(os.path.normpath(run))).replace(
         ".", "p"
     )
-    return f"{mach_name}_{run_name}_velocity_acceleration_evolution.png"
+    return str(figure_dir(__file__) / f"{mach_name}_{run_name}_velocity_acceleration_evolution.png")
 
 
 def analyze_run(run, smooth_window):

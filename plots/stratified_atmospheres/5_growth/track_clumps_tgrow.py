@@ -14,6 +14,7 @@ minus its velocity) is the original clump. Clumps in the second snapshot that ta
 --split-fraction of a first-snapshot clump's moved mass are listed as its fragments.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import pickle
 import sys
 from pathlib import Path
@@ -52,7 +53,7 @@ def parse_args():
     parser.add_argument("--cache", type=Path, default=tv.DEFAULT_CACHE)
     parser.add_argument("--settings", type=Path, default=tv.DEFAULT_SETTINGS)
     parser.add_argument("--output", type=Path, default=None,
-                        help="Figure (default: figures/tgrow_fit/<run>_clump_tracking.png); the clump table goes next to it")
+                        help="Figure (default: ~/Figures/StratifiedAtmospheres/5_growth/tgrow_fit/<run>_clump_tracking.png); the clump table goes next to it")
     return parser.parse_args()
 
 
@@ -265,7 +266,7 @@ def main():
                      f"{'yes' if mutual else 'no':>6s}  " + " ".join(f"{b}({f:.2f})" for b, f in fragments))
     print("\n".join(lines))
 
-    output = args.output or PLOTS_DIR / "figures" / "tgrow_fit" / f"{name.replace('/', '_')}_clump_tracking.png"
+    output = args.output or figure_dir(__file__, "tgrow_fit") / f"{name.replace('/', '_')}_clump_tracking.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.with_suffix(".txt").write_text("\n".join(lines) + "\n")
 

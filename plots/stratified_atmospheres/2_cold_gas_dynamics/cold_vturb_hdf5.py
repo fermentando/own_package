@@ -9,6 +9,7 @@ The figure and an .npz cache are rewritten after every snapshot, so progress can
 and a restarted run skips snapshots already in the cache.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import sys
 
@@ -34,7 +35,7 @@ def parse_args():
     parser.add_argument("--alpha", type=float, default=(2 / 5)**2,
                         help="sqrt(alpha H g) reference line; (2/5)^2 gives (2/5) c_s,hot")
     parser.add_argument("--output", default=None,
-                        help="Default: /u/ferhi/Figures/cold_vturb_hdf5_<mach>_<r>.png")
+                        help="Default: ~/Figures/StratifiedAtmospheres/2_cold_gas_dynamics/cold_vturb_hdf5_<mach>_<r>.png")
     return parser.parse_args()
 
 
@@ -116,7 +117,7 @@ def main():
         files = [f for f in files if cch.snapshot_number(f) >= args.start]
 
     tag = "_".join(os.path.normpath(run).split(os.sep)[-2:])
-    output = args.output or f"/u/ferhi/Figures/cold_vturb_hdf5_{tag}.png"
+    output = args.output or f"{figure_dir(__file__)}/cold_vturb_hdf5_{tag}.png"
     cache = os.path.splitext(output)[0] + ".npz"
     os.makedirs(os.path.dirname(output), exist_ok=True)
     mant, exp = f"{args.temp_cut:.0e}".split("e")

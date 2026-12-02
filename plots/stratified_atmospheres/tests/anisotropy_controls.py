@@ -20,6 +20,7 @@ predicted compressive fraction of the forcing.
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 import re
 import sys
@@ -36,7 +37,8 @@ from turbulent_box import TurbulentBox
 from froude_ozmidov_vs_injection_mach import (DEFAULT_CACHE as FROUDE_CACHE, cloud_froude_and_ozmidov,
                                               isothermal_buoyancy_frequency)
 from hot_flux_divergence_vs_injection_mach import snapshot_number, snapshot_time_code
-from hot_scale_height_vs_injection_mach import FIGURES_DIR, GROUPS, analysis_runs
+from hot_scale_height_vs_injection_mach import GROUPS, analysis_runs  # noqa: E402
+FIGURES_DIR = figure_dir(__file__)
 from ozmidov_over_L_vs_injection_mach import MARKERS
 from tgrow_by_radius_mach import find_input_file
 from velocity_anisotropy_vs_ozmidov import DATA_DIR, load_cache, measure_snapshots, pre_injection_snapshots

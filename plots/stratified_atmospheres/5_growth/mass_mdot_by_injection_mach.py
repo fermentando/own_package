@@ -1,4 +1,5 @@
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import os
 import re
 
@@ -22,7 +23,7 @@ def parse_args():
     parser.add_argument("paths_file", help="Text file with one simulation path per line")
     parser.add_argument(
         "--output",
-        help="Output figure path. Default: /u/ferhi/Figures/<paths_file>_mass_mdot.png",
+        help="Output figure path. Default: ~/Figures/StratifiedAtmospheres/5_growth/<paths_file>_mass_mdot.png",
     )
     parser.add_argument(
         "--smooth-window",
@@ -148,7 +149,7 @@ def smooth_finite(values, window):
 
 def default_output(paths_file):
     stem = os.path.splitext(os.path.basename(paths_file))[0]
-    return f"/u/ferhi/Figures/{stem}_mass_mdot.png"
+    return f"{figure_dir(__file__)}/{stem}_mass_mdot.png"
 
 
 def finite_mean(values):

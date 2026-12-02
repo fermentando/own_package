@@ -19,6 +19,7 @@ the spectrum is still rising at f = 1 / duration, so it is only printed).
 """
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 from pathlib import Path
 
@@ -31,7 +32,7 @@ from scipy.stats import chi2
 import utils as ut
 from adjust_ics import StratifiedBox
 from froude_ozmidov_vs_injection_mach import DEFAULT_CACHE as FROUDE_CACHE, buoyancy_frequency
-from hot_scale_height_vs_injection_mach import FIGURES_DIR
+FIGURES_DIR = figure_dir(__file__)
 from mass_mdot_by_injection_mach import blob_injection_time
 from tgrow_by_radius_mach import find_input_file, history_columns
 

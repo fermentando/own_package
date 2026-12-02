@@ -1,4 +1,5 @@
 from infalling_clouds import *
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 import matplotlib.pyplot as plt
 import astropy.units as u
@@ -195,8 +196,8 @@ if __name__ == "__main__":
     plt.xlabel(r"$\log_{10}(r_{\rm cl}/r_{\rm infall})$")
     plt.ylabel(r"$\log_{10}(z/H_{\rm eff})$")
     plt.grid(visible=False)
-    print('\n Figure saved to /u/ferhi/own_package/plots/mass_check_ember.png')
-    plt.savefig('/u/ferhi/own_package/plots/mass_check_ember.png')
+    print(f'\n Figure saved to {figure_dir(__file__)}/mass_check_ember.png')
+    plt.savefig(figure_dir(__file__) / "mass_check_ember.png")
     plt.clf()
 
     vmin = 0
@@ -236,5 +237,5 @@ if __name__ == "__main__":
 
 
     plt.ylim(bottom=0, top=5)
-    print('Figure saved to /u/ferhi/own_package/plots/velocity_check_wildfire.png')
-    plt.savefig('/u/ferhi/own_package/plots/velocity_check_wildfire.png')
+    print(f'Figure saved to {figure_dir(__file__)}/velocity_check_wildfire.png')
+    plt.savefig(figure_dir(__file__) / "velocity_check_wildfire.png")

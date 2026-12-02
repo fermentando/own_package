@@ -8,6 +8,7 @@ rho_hot(y) the mean density of the hot gas (T > HOT_FRACTION T_hot) in its x2 ce
 Markers and colours as in the t_grow-Mach panel; the comparison runs are red.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import json
 from pathlib import Path
 
@@ -19,12 +20,13 @@ from matplotlib.colors import LogNorm  # noqa: E402
 
 import tgrow_vs_mach as tv  # noqa: E402
 
-FIGURES = tv.PLOTS_DIR / "figures" / "tgrow_fit"
+FIGURES = figure_dir(__file__)
+TGROW_PAGE = step_figure_dir("5_growth", "tgrow_fit") / "tgrow_vs_mach.html"
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--page", type=Path, default=FIGURES / "tgrow_vs_mach.html",
+    parser.add_argument("--page", type=Path, default=TGROW_PAGE,
                         help="tgrow_vs_mach.py --html page whose snapshot columns to plot")
     parser.add_argument("--output", type=Path, default=None, help="default: <page>_overdensity.png")
     return parser.parse_args()

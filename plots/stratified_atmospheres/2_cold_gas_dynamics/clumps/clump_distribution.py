@@ -1,4 +1,5 @@
 import os
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 import glob
 from scipy.ndimage import label
@@ -105,7 +106,7 @@ if __name__ == "__main__":
     parts = RUNS[0].split('/')
     saveFile = f"{parts[-3]}/{parts[-2]}/{parts[-1]}"
     print('Saved to: ', saveFile)
-    output_dir = os.path.join('/u/ferhi/Figures/clump_distribution/', f"{parts[-3]}/{parts[-2]}")
+    output_dir = os.path.join(str(figure_dir(__file__, "clump_distribution")), f"{parts[-3]}/{parts[-2]}")
     os.makedirs(output_dir, exist_ok=True)
 
     for run_path in run_paths:
@@ -120,7 +121,7 @@ if __name__ == "__main__":
             print(f"Parameter file not found: {param_file}, skipping...")
             continue
 
-    full_output_dir = os.path.join('/u/ferhi/Figures/clump_distribution/', saveFile)
+    full_output_dir = os.path.join(str(figure_dir(__file__, "clump_distribution")), saveFile)
     os.makedirs(full_output_dir, exist_ok=True)
 
 

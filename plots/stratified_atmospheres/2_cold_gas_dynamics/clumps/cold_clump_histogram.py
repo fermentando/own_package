@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import hashlib
 import os
@@ -215,7 +216,7 @@ def cache_key(run_dir, temp_cut, min_cells, sample_every, time_unit):
 
 
 def default_output(save_file):
-    return f"/u/ferhi/Figures/{save_file}_cold_clump_histogram.png"
+    return f"{figure_dir(__file__)}/{save_file}_cold_clump_histogram.png"
 
 
 def default_cache_dir(output):

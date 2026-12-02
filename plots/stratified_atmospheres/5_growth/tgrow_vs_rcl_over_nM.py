@@ -13,6 +13,7 @@ Measured t_grow, exclusions and hand-set windows are taken as in tgrow_vs_mach.p
 coloured by the measured injection Mach number.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 from pathlib import Path
 
 import astropy.units as u
@@ -35,7 +36,7 @@ def parse_args():
                         help="Run whose chi, T_cl and c_s,hot set the turbulent line")
     parser.add_argument("--alpha", type=float, default=(2 / 5)**2)
     parser.add_argument("--tmax", type=float, default=1e4, help="Points above this t_grow [Myr] are not drawn")
-    parser.add_argument("--output", type=Path, default=PLOTS_DIR / "figures" / "tgrow_fit" / "tgrow_vs_rcl_over_nM.png")
+    parser.add_argument("--output", type=Path, default=figure_dir(__file__, "tgrow_fit") / "tgrow_vs_rcl_over_nM.png")
     return parser.parse_args()
 
 

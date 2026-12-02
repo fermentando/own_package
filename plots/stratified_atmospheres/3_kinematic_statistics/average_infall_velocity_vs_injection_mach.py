@@ -2,6 +2,7 @@
 """Plot average infall velocity from 1 to 10 measured growth times versus Mach."""
 
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import csv
 import glob
 import os
@@ -80,7 +81,7 @@ def parse_args():
     parser.add_argument(
         "-o",
         "--output",
-        default="/u/ferhi/Figures/InfallTurbulent/average_infall_velocity_vs_injection_mach.png",
+        default=str(figure_dir(__file__) / "average_infall_velocity_vs_injection_mach.png"),
         help="Output figure",
     )
     parser.add_argument(

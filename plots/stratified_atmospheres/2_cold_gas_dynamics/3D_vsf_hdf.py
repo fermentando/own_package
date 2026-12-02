@@ -1,4 +1,5 @@
 import numpy as np
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import h5py
 from joblib import Parallel, delayed
 from numba import njit
@@ -399,8 +400,8 @@ if __name__ == "__main__":
         parts = RUNS[0].split('/')
         saveFile = f"{parts[-3]}/{parts[-2]}/{parts[-1]}"
         print('Saved to: ', saveFile)
-        if not os.path.exists(os.path.join('/u/ferhi/Figures/velocity_structure_function/',f"{parts[-3]}/{parts[-2]}")): 
-            os.makedirs(os.path.join('/u/ferhi/Figures/velocity_structure_function/',f"{parts[-3]}/{parts[-2]}"))
+        if not os.path.exists(os.path.join(str(figure_dir(__file__, "velocity_structure_function")),f"{parts[-3]}/{parts[-2]}")): 
+            os.makedirs(os.path.join(str(figure_dir(__file__, "velocity_structure_function")),f"{parts[-3]}/{parts[-2]}"))
 
 
     if False:
@@ -412,8 +413,8 @@ if __name__ == "__main__":
         ])
         parts = runDir.split('/')
         saveFile = f"{parts[-2]}/{parts[-1]}"
-        if not os.path.exists(os.path.join('/u/ferhi/Figures/velocity_structure_function/',parts[-2])): 
-            os.makedirs(os.path.join('/u/ferhi/Figures/velocity_structure_function/',parts[-2]))
+        if not os.path.exists(os.path.join(str(figure_dir(__file__, "velocity_structure_function")),parts[-2])): 
+            os.makedirs(os.path.join(str(figure_dir(__file__, "velocity_structure_function")),parts[-2]))
 
 
     single_file_paths = sorted(glob.glob(os.path.join(run_paths[0], 'out/parthenon.prim.[0-9]*.phdf')))[start_index:]
@@ -435,5 +436,5 @@ if __name__ == "__main__":
     
 
     mbar = sim.mbar
-    run_all_parallel(single_file_paths, stand_l, mbar, outdir=os.path.join('/u/ferhi/Figures/velocity_structure_function/',saveFile), n_procs=N_procs)
+    run_all_parallel(single_file_paths, stand_l, mbar, outdir=os.path.join(str(figure_dir(__file__, "velocity_structure_function")),saveFile), n_procs=N_procs)
     

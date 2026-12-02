@@ -9,6 +9,7 @@ in units of c_s,hot, with the fit uncertainty as error bars. Runs without turbul
 and are left out, as are the r_cl = 5000 pc runs; clouds with log10(m/m0) < 0 at the chosen snapshot (being destroyed) are drawn faded.
 """
 import argparse
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import glob
 import os
 import pickle
@@ -26,7 +27,7 @@ import infall_survival_velocity_pdf as ivp
 from mass_mdot_by_injection_mach import correct_log_mass_jumps, read_hst
 sys.argv = _argv
 
-SAVE_PATH = "/u/ferhi/Figures/Comparative_analysis/cold_sigma_vs_injection_mach.png"
+SAVE_PATH = str(figure_dir(__file__) / "cold_sigma_vs_injection_mach.png")
 # by r_cl [pc] (r10 runs: 5), from the chi colour map of infall_survival_projections.py (its cloud range)
 SIZE_COLOURS = {r_cl: isp.CMAP(t) for r_cl, t in ((5, 0.3), (50, 0.6), (500, 0.85))}
 

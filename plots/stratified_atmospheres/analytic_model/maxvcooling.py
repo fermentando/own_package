@@ -1,4 +1,5 @@
 from infalling_clouds import *
+from figure_paths import figure_dir, step_figure_dir  # noqa: E402
 import numpy as np
 import matplotlib.pyplot as plt
 import astropy.units as u
@@ -168,6 +169,6 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.title(f'Fixed radius: $r_{{\\rm cl}} \\approx {target_radius:.1f}$')
-    plt.savefig('vmax_tcool.png')
+    plt.savefig(figure_dir(__file__) / 'vmax_tcool.png')
 
 
